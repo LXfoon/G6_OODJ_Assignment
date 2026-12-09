@@ -53,23 +53,18 @@ public class InstructorHome extends javax.swing.JFrame {
         jLabel1.setText("Instructor Home Page");
 
         manageClassBtn.setText("Manage Class Schedule");
-        manageClassBtn.setFocusable(false);
         manageClassBtn.addActionListener(this::manageClassBtnActionPerformed);
 
         issueFacBtn.setText("Issue Facility Problem");
-        issueFacBtn.setFocusable(false);
         issueFacBtn.addActionListener(this::issueFacBtnActionPerformed);
 
         viewRatingsBtn.setText("View My Ratings");
-        viewRatingsBtn.setFocusable(false);
         viewRatingsBtn.addActionListener(this::viewRatingsBtnActionPerformed);
 
         editProfileBtn.setText("Edit Profile");
-        editProfileBtn.setFocusable(false);
         editProfileBtn.addActionListener(this::editProfileBtnActionPerformed);
 
         logOutBtn.setText("Log Out");
-        logOutBtn.setFocusable(false);
         logOutBtn.addActionListener(this::logOutBtnActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());

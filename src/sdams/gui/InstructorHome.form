@@ -75,7 +75,6 @@
     <Component class="javax.swing.JButton" name="manageClassBtn">
       <Properties>
         <Property name="text" type="java.lang.String" value="Manage Class Schedule"/>
-        <Property name="focusable" type="boolean" value="false"/>
       </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="manageClassBtnActionPerformed"/>
@@ -84,7 +83,6 @@
     <Component class="javax.swing.JButton" name="issueFacBtn">
       <Properties>
         <Property name="text" type="java.lang.String" value="Issue Facility Problem"/>
-        <Property name="focusable" type="boolean" value="false"/>
       </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="issueFacBtnActionPerformed"/>
@@ -93,7 +91,6 @@
     <Component class="javax.swing.JButton" name="viewRatingsBtn">
       <Properties>
         <Property name="text" type="java.lang.String" value="View My Ratings"/>
-        <Property name="focusable" type="boolean" value="false"/>
       </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="viewRatingsBtnActionPerformed"/>
@@ -102,7 +99,6 @@
     <Component class="javax.swing.JButton" name="editProfileBtn">
       <Properties>
         <Property name="text" type="java.lang.String" value="Edit Profile"/>
-        <Property name="focusable" type="boolean" value="false"/>
       </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="editProfileBtnActionPerformed"/>
@@ -111,7 +107,6 @@
     <Component class="javax.swing.JButton" name="logOutBtn">
       <Properties>
         <Property name="text" type="java.lang.String" value="Log Out"/>
-        <Property name="focusable" type="boolean" value="false"/>
       </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="logOutBtnActionPerformed"/>
