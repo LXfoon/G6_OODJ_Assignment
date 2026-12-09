@@ -84,7 +84,6 @@ public class InsViewRatings extends javax.swing.JFrame {
         allStudents.clear();
         allClasses.clear();
 
-        // Load ratings, keep only those addressed to this instructor
         ArrayList<Rating> temp = new ArrayList<>();
         FileUtil.read("rating.txt", temp, Rating::fromLine);
         for (Rating r : temp) {
@@ -246,7 +245,7 @@ public class InsViewRatings extends javax.swing.JFrame {
 
         ratingsTotal.setFont(new java.awt.Font("Segoe UI", 2, 12)); // NOI18N
         ratingsTotal.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        ratingsTotal.setText("Total Ratings:");
+        ratingsTotal.setText("Total Ratings: XX (Rated: XX, Unrated: XX)");
 
         backBtn.setText("Back to Main Menu");
         backBtn.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
@@ -260,10 +259,6 @@ public class InsViewRatings extends javax.swing.JFrame {
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(365, 365, 365)
-                .addComponent(ratingsTotal)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(layout.createSequentialGroup()
                 .addGap(27, 27, 27)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -286,6 +281,10 @@ public class InsViewRatings extends javax.swing.JFrame {
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                 .addComponent(viewDetailsBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 128, javax.swing.GroupLayout.PREFERRED_SIZE)))
                         .addGap(21, 21, 21))))
+            .addGroup(layout.createSequentialGroup()
+                .addGap(290, 290, 290)
+                .addComponent(ratingsTotal)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -294,9 +293,9 @@ public class InsViewRatings extends javax.swing.JFrame {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(pageTitle)
                     .addComponent(backBtn))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(1, 1, 1)
                 .addComponent(ratingsTotal)
-                .addGap(7, 7, 7)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(searchLabel)
                     .addComponent(searchField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
