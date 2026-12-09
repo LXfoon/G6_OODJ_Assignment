@@ -51,11 +51,11 @@ public class InsViewRatings extends javax.swing.JFrame {
         sorter = new TableRowSorter<>(tableModel);
         ratingsTable.setRowSorter(sorter);
 
-        viewDetailsBtn.setEnabled(false);
+        viewCommentBtn.setEnabled(false);
         ratingsTable.getSelectionModel().addListSelectionListener(e -> {
             int viewRow = ratingsTable.getSelectedRow();
             if (viewRow < 0) {
-                viewDetailsBtn.setEnabled(false);
+                viewCommentBtn.setEnabled(false);
                 return;
             }
 
@@ -71,7 +71,7 @@ public class InsViewRatings extends javax.swing.JFrame {
 
             boolean isRated = selectedRating != null && selectedRating.getStatus() == Rating.RatingStatus.Rated;
 
-            viewDetailsBtn.setEnabled(isRated);
+            viewCommentBtn.setEnabled(isRated);
         });
 
         loadData();
@@ -185,7 +185,7 @@ public class InsViewRatings extends javax.swing.JFrame {
         ratingsTable = new javax.swing.JTable();
         ratingsTotal = new javax.swing.JLabel();
         backBtn = new javax.swing.JButton();
-        viewDetailsBtn = new javax.swing.JButton();
+        viewCommentBtn = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
         addWindowListener(new java.awt.event.WindowAdapter() {
@@ -252,8 +252,8 @@ public class InsViewRatings extends javax.swing.JFrame {
         backBtn.setFocusable(false);
         backBtn.addActionListener(this::backBtnActionPerformed);
 
-        viewDetailsBtn.setText("View Details");
-        viewDetailsBtn.addActionListener(this::viewDetailsBtnActionPerformed);
+        viewCommentBtn.setText("View Comment");
+        viewCommentBtn.addActionListener(this::viewCommentBtnActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -279,7 +279,7 @@ public class InsViewRatings extends javax.swing.JFrame {
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addComponent(resetBtn)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(viewDetailsBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 128, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                .addComponent(viewCommentBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 128, javax.swing.GroupLayout.PREFERRED_SIZE)))
                         .addGap(21, 21, 21))))
             .addGroup(layout.createSequentialGroup()
                 .addGap(290, 290, 290)
@@ -301,7 +301,7 @@ public class InsViewRatings extends javax.swing.JFrame {
                     .addComponent(searchField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(searchBtn)
                     .addComponent(resetBtn)
-                    .addComponent(viewDetailsBtn))
+                    .addComponent(viewCommentBtn))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 464, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(23, Short.MAX_VALUE))
@@ -329,7 +329,7 @@ public class InsViewRatings extends javax.swing.JFrame {
         goBack();
     }//GEN-LAST:event_backBtnActionPerformed
 
-    private void viewDetailsBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_viewDetailsBtnActionPerformed
+    private void viewCommentBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_viewCommentBtnActionPerformed
         int viewRow = ratingsTable.getSelectedRow();
         if (viewRow < 0) return;
 
@@ -356,7 +356,7 @@ public class InsViewRatings extends javax.swing.JFrame {
                 + "Comment:\n" + comment,
                 "Comment for " + selectedRating.getRatingId(),
                 JOptionPane.INFORMATION_MESSAGE);
-    }//GEN-LAST:event_viewDetailsBtnActionPerformed
+    }//GEN-LAST:event_viewCommentBtnActionPerformed
 
     private void formWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosing
         goBack();
@@ -403,6 +403,6 @@ public class InsViewRatings extends javax.swing.JFrame {
     private javax.swing.JButton searchBtn;
     private javax.swing.JTextField searchField;
     private javax.swing.JLabel searchLabel;
-    private javax.swing.JButton viewDetailsBtn;
+    private javax.swing.JButton viewCommentBtn;
     // End of variables declaration//GEN-END:variables
 }
