@@ -154,6 +154,9 @@ public class Login extends javax.swing.JFrame {
                 }else if(role.equalsIgnoreCase("Facilities")){
                     FacilitiesOfficerHome facHome = new FacilitiesOfficerHome();
                     facHome.setVisible(true);
+                }else if(role.equalsIgnoreCase("Instructor")){
+                    InstructorHome insHome = new InstructorHome();
+                    insHome.setVisible(true);
                 }
                 this.dispose(); //close login
             }
