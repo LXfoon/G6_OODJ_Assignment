@@ -264,19 +264,10 @@ public class ViewAdmin extends javax.swing.JFrame {
     }//GEN-LAST:event_updateBtnActionPerformed
 
     private void deleteBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_deleteBtnActionPerformed
-        int confirm = JOptionPane.showConfirmDialog(
-                null,
-                "Are you sure you want to delete this admin?",
-                "Confirm Delete",
-                JOptionPane.YES_NO_OPTION
-        );
-        
-        if(confirm == JOptionPane.YES_OPTION){
-            manageAd.deleteUser(id);
-            manage.setVisible(true);
-            manage.refreshTable();
-            this.dispose();
-        }
+        manageAd.deleteUser(id);
+        manage.setVisible(true);
+        manage.refreshTable();
+        this.dispose();
     }//GEN-LAST:event_deleteBtnActionPerformed
 
     private boolean getValid() {return valid;}
