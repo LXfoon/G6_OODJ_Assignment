@@ -8,7 +8,7 @@ import java.io.File;
 import java.util.ArrayList;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JOptionPane;
-import sdams.exception.FacilityValidator;
+import sdams.util.FacilityValidator;
 import sdams.exception.ValidationException;
 import sdams.model.Equipment;
 import sdams.util.FileUtil;
