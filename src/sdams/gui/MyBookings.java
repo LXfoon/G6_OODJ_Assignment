@@ -143,7 +143,7 @@ public class MyBookings extends javax.swing.JFrame {
                 }
                 
                 model.addRow(new Object[]{
-                    b.getBookingId(), cs.getClassName(), instructorName, cs.getDate(), cs.getStartTime(), cs.getEndTime(), b.getStatus(), paymentStatus
+                    b.getBookingId(), cs.getClassName(), instructorName, cs.getDate(), cs.getStartTime(), cs.getEndTime(), paymentStatus, b.getStatus()
                 });
             }
             
@@ -212,7 +212,7 @@ public class MyBookings extends javax.swing.JFrame {
             
             if(matchSearch && matchStatus && matchDate){
                 model.addRow(new Object[]{
-                    b.getBookingId(), cs.getClassName(), instructorName, cs.getDate(), cs.getStartTime(), cs.getEndTime(), b.getStatus(), paymentStatus
+                    b.getBookingId(), cs.getClassName(), instructorName, cs.getDate(), cs.getStartTime(), cs.getEndTime(), paymentStatus, b.getStatus()
                 });
             }
         }
@@ -253,7 +253,7 @@ public class MyBookings extends javax.swing.JFrame {
 
         txtSearchBooking.addActionListener(this::txtSearchBookingActionPerformed);
 
-        cmbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All Status", "Booked", "Cancelled", "Completed" }));
+        cmbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All Status", "Booked", "Cancelled", "Completed", "Reschedulled" }));
         cmbStatus.addActionListener(this::cmbStatusActionPerformed);
 
         tblBooking.setModel(new javax.swing.table.DefaultTableModel(
@@ -264,7 +264,7 @@ public class MyBookings extends javax.swing.JFrame {
                 {null, null, null, null, null, null, null, null}
             },
             new String [] {
-                "Booking ID", "Class", "Instructor", "Date", "Start Time", "End Time", "Status", "Payment"
+                "Booking ID", "Class", "Instructor", "Date", "Start Time", "End Time", "Payment", "Status"
             }
         ) {
             Class[] types = new Class [] {
@@ -284,8 +284,8 @@ public class MyBookings extends javax.swing.JFrame {
             tblBooking.getColumnModel().getColumn(3).setPreferredWidth(70);
             tblBooking.getColumnModel().getColumn(4).setPreferredWidth(65);
             tblBooking.getColumnModel().getColumn(5).setPreferredWidth(65);
-            tblBooking.getColumnModel().getColumn(6).setPreferredWidth(70);
-            tblBooking.getColumnModel().getColumn(7).setPreferredWidth(60);
+            tblBooking.getColumnModel().getColumn(6).setPreferredWidth(60);
+            tblBooking.getColumnModel().getColumn(7).setPreferredWidth(70);
         }
 
         btnBack.setText("Back to Browse Classes");
@@ -439,11 +439,12 @@ public class MyBookings extends javax.swing.JFrame {
             // check booking ownership
             if(!selectedBooking.getStudentId().equals(studentId)){
                 JOptionPane.showMessageDialog(null, "You are not allowed to cancel another student's booking!");
+                return;
             }
             
             // check booking status
-            if(selectedBooking.getStatus() != Booking.BookingStatus.Booked){
-                JOptionPane.showMessageDialog(null, "Only Booked class can be cancelled. Please choose Booked class.");
+            if(selectedBooking.getStatus() != Booking.BookingStatus.Booked && selectedBooking.getStatus() != Booking.BookingStatus.Rescheduled){
+                JOptionPane.showMessageDialog(null, "Only Booked or Rescheduled class can be cancelled. Please choose Booked class.");
                 return;
             }
 
@@ -550,11 +551,12 @@ public class MyBookings extends javax.swing.JFrame {
             
             if(!selectedBooking.getStudentId().equals(studentId)){
                 JOptionPane.showMessageDialog(null, "You are not allowed to make payment another for student's booking!");
+                return;
             }
             
             // check booking status
-            if(selectedBooking.getStatus() != Booking.BookingStatus.Booked){
-                JOptionPane.showMessageDialog(null, "Only Booked bookings can make payment. Please choose Booked bookings.");
+            if(selectedBooking.getStatus() != Booking.BookingStatus.Booked && selectedBooking.getStatus() != Booking.BookingStatus.Rescheduled){
+                JOptionPane.showMessageDialog(null, "Only Booked or Rescheduled bookings can make payment. Please choose Booked bookings.");
                 return;
             }
             
@@ -623,11 +625,12 @@ public class MyBookings extends javax.swing.JFrame {
             
             if(!selectedBooking.getStudentId().equals(studentId)){
                 JOptionPane.showMessageDialog(null, "You are not allowed to reschedule another for student's booking!");
+                return;
             }
             
             // check booking status
-            if(selectedBooking.getStatus() != Booking.BookingStatus.Booked){
-                JOptionPane.showMessageDialog(null, "Only Booked bookings can reschedule. Please choose Booked bookings.");
+            if(selectedBooking.getStatus() != Booking.BookingStatus.Booked && selectedBooking.getStatus() != Booking.BookingStatus.Rescheduled){
+                JOptionPane.showMessageDialog(null, "Only Booked or Rescheduled bookings can reschedule. Please choose Booked bookings.");
                 return;
             }
             

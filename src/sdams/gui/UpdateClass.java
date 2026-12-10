@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
+import sdams.model.Booking;
 import sdams.model.ClassSession;
 import sdams.util.FileUtil;
 import sdams.util.LoggedInChecker;
@@ -34,6 +35,7 @@ public class UpdateClass extends javax.swing.JFrame {
     private ClassSession selectedClass;
     
     private ArrayList<ClassSession> classList = new ArrayList<>();
+    private ArrayList<Booking> bookingList = new ArrayList<>();
     
     /**
      * Creates new form UpdateClass
@@ -394,6 +396,9 @@ public class UpdateClass extends javax.swing.JFrame {
                 return;
             }
             
+            // check whether class schedule has changed
+            boolean scheduleChanged = !selectedClass.getDate().equals(date) || !selectedClass.getStartTime().equals(startTime) || !selectedClass.getEndTime().equals(endTime);
+            
             // confirm update
             int confirm = JOptionPane.showConfirmDialog(null, "Are you sure you want to update this class?", "Confirm Update Class Schedule", JOptionPane.YES_NO_OPTION);
             if(confirm != JOptionPane.YES_OPTION){
@@ -422,6 +427,21 @@ public class UpdateClass extends javax.swing.JFrame {
             
             // save update class schedule record
             FileUtil.write("class.txt", classList, ClassSession::toLine);
+            
+            // update related bookings if schedule changed
+            if(scheduleChanged){
+                FileUtil.read("booking.txt", bookingList, Booking::fromLine);
+                for(Booking b : bookingList){
+                    if(b.getClassId().equals(classId)){
+                        if(b.getStatus() == Booking.BookingStatus.Booked){
+                            b.setStatus(Booking.BookingStatus.Rescheduled);
+                        }
+                    }
+                }
+                
+                // save updated booking record
+                FileUtil.write("booking.txt", bookingList, Booking::toLine);
+            }
             
             // show success message
             JOptionPane.showMessageDialog(null, "Class updated successfully!");

@@ -10,6 +10,7 @@ import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import sdams.model.Booking;
 import sdams.model.ClassSession;
+import sdams.model.Payment;
 import sdams.util.FileUtil;
 import sdams.util.LoggedInChecker;
 
@@ -32,6 +33,7 @@ public class ManageClassSchedule extends javax.swing.JFrame {
     
     private ArrayList<ClassSession> classList = new ArrayList<>();
     private ArrayList<Booking> bookingList = new ArrayList<>();
+    private ArrayList<Payment> paymentList = new ArrayList<>();
     private DefaultTableModel tableModel;
     
     /**
@@ -72,6 +74,7 @@ public class ManageClassSchedule extends javax.swing.JFrame {
             }
             
             // read class information
+            classList.clear();
             FileUtil.read("class.txt", classList, ClassSession::fromLine);
             
             // declare counters
@@ -132,12 +135,6 @@ public class ManageClassSchedule extends javax.swing.JFrame {
                 continue;
             }
             
-            if(cs.getStatus() == ClassSession.ClassStatus.Available || cs.getStatus() == ClassSession.ClassStatus.Full){
-                activeClass++;
-            } else if(cs.getStatus() == ClassSession.ClassStatus.Cancelled){
-                cancelClass++;
-            }
-            
             boolean matchSearch = search.isEmpty() || cs.getClassId().toLowerCase().contains(search) || cs.getClassName().toLowerCase().contains(search) || cs.getDiscipline().toLowerCase().contains(search);
             boolean matchDate = date == null || cs.getDate().equals(date);
             boolean matchStatus;
@@ -153,6 +150,12 @@ public class ManageClassSchedule extends javax.swing.JFrame {
                 model.addRow(new Object[]{
                     cs.getClassId(), cs.getClassName(), cs.getDiscipline(), cs.getDate(), cs.getStartTime(), cs.getEndTime(), cs.getFee(), cs.getAvailableSlots(), cs.getStatus()
                 });
+                
+                if(cs.getStatus() == ClassSession.ClassStatus.Available || cs.getStatus() == ClassSession.ClassStatus.Full){
+                    activeClass++;
+                } else if(cs.getStatus() == ClassSession.ClassStatus.Cancelled){
+                    cancelClass++;
+                }
             }
         }
             
@@ -388,7 +391,102 @@ public class ManageClassSchedule extends javax.swing.JFrame {
     }//GEN-LAST:event_btnUpdateActionPerformed
 
     private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed
-        // TODO add your handling code here:
+        try{
+            // must select a row
+            int selectedRow = tblClass.getSelectedRow();
+            if(selectedRow == -1){
+                JOptionPane.showMessageDialog(null, "Please select a class to cancel.");
+                return;
+            }
+            
+            // get selected class ID
+            int modelRow = tblClass.convertRowIndexToModel(selectedRow);
+            String classId = tblClass.getModel().getValueAt(modelRow, 0).toString();
+            
+            // get current instructor id
+            String instructorId = LoggedIn.getId();
+            if(instructorId == null || instructorId.trim().isEmpty()){
+                JOptionPane.showMessageDialog(null, "Unable to identify the logged-in instructor. Please log in again.");
+                return;
+            }
+            
+            // reload latest records
+            bookingList.clear();
+            classList.clear();
+            paymentList.clear();
+            
+            FileUtil.read("booking.txt", bookingList, Booking::fromLine);
+            FileUtil.read("class.txt", classList, ClassSession::fromLine);
+            FileUtil.read("payment.txt", paymentList, Payment::fromLine);
+
+            // find selected class
+            ClassSession selectedClass = null;
+            for(ClassSession cs : classList){
+                if(cs.getClassId().equals(classId)){
+                    selectedClass = cs;
+                    break;
+                }
+            }
+
+            if(selectedClass == null){
+                JOptionPane.showMessageDialog(null, "Class records not found.");
+                return;
+            }
+
+            // check booking ownership
+            if(!selectedClass.getInstructorId().equals(instructorId)){
+                JOptionPane.showMessageDialog(null, "You are not allowed to cancel this class!");
+                return;
+            }
+            
+            // check class status
+            if(selectedClass.getStatus() != ClassSession.ClassStatus.Available && selectedClass.getStatus() != ClassSession.ClassStatus.Full){
+                JOptionPane.showMessageDialog(null, "Only Available or Full classes can be cancelled.");
+                return;
+            }
+            
+            // confirm cancellation
+            int confirm = JOptionPane.showConfirmDialog(null, "Are you sure you want to cancel this class?", "Confirm Cancellation", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if(confirm != JOptionPane.YES_OPTION){
+                return;
+            }
+            
+            // updated class status
+            selectedClass.setStatus(ClassSession.ClassStatus.Cancelled);
+            
+            // store booking IDs that are cancelled
+            ArrayList<String> cancelledBookingIds = new ArrayList<>();
+            
+            // cancel related bookings
+            for(Booking b : bookingList){
+                if(b.getClassId().equals(classId)){
+                    if(b.getStatus() == Booking.BookingStatus.Booked || b.getStatus() == Booking.BookingStatus.Rescheduled){
+                        b.setStatus(Booking.BookingStatus.Cancelled);
+                        cancelledBookingIds.add(b.getBookingId());
+                    }
+                }
+            }
+            
+            // refund related paid payments
+            for(Payment p : paymentList){
+                if(cancelledBookingIds.contains(p.getBookingId())){
+                    if(p.getStatus() == Payment.PaymentStatus.Paid){
+                        p.setStatus(Payment.PaymentStatus.Refunded);
+                    }
+                }
+            }
+            
+            // save update
+            FileUtil.write("booking.txt", bookingList, Booking::toLine);
+            FileUtil.write("class.txt", classList, ClassSession::toLine);
+            FileUtil.write("payment.txt", paymentList, Payment::toLine);
+            
+            loadSchedule();
+            JOptionPane.showMessageDialog(null, "Class cancelled successfully!\n" 
+                    + "Related bookings have been cancelled and paid payments have been marked as refunded.");
+        } catch(Exception e){
+            JOptionPane.showMessageDialog(null, "Error cancelling class: " + e.getMessage());
+        }
     }//GEN-LAST:event_btnCancelActionPerformed
 
     /**

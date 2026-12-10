@@ -82,8 +82,8 @@ public class Reschedule extends javax.swing.JFrame {
             }
             
             // Only Booked booking can reschedule
-            if(selectedBooking.getStatus() != Booking.BookingStatus.Booked){
-                JOptionPane.showMessageDialog(null, "Only Booked bookings can be reschedulled.");
+            if(selectedBooking.getStatus() != Booking.BookingStatus.Booked && selectedBooking.getStatus() != Booking.BookingStatus.Rescheduled){
+                JOptionPane.showMessageDialog(null, "Only Booked or Rescheduled bookings can be reschedulled.");
                 return;
             }
             
@@ -367,9 +367,15 @@ public class Reschedule extends javax.swing.JFrame {
                 JOptionPane.showMessageDialog(null, "Booking record not found.");
             return;
             }
+            
+            // check booking ownership
+            if(!selectedBooking.getStudentId().equals(studentId)){
+                JOptionPane.showMessageDialog(null, "You are not allowed to reschedule another student's booking!");
+                return;
+            }
 
             // check booking status
-            if(selectedBooking.getStatus() != Booking.BookingStatus.Booked){
+            if(selectedBooking.getStatus() != Booking.BookingStatus.Booked && selectedBooking.getStatus() != Booking.BookingStatus.Rescheduled){
                 JOptionPane.showMessageDialog(null, "This booking cannot be rescheduled.");
                 return;
             }
