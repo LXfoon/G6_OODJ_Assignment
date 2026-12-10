@@ -4,6 +4,15 @@
  */
 package sdams.gui;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import sdams.model.Booking;
+import sdams.model.ClassSession;
+import sdams.util.FileUtil;
+import sdams.util.LoggedInChecker;
+
 /**
  *
  * @author Mei Shi
@@ -12,11 +21,143 @@ public class ManageClassSchedule extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ManageClassSchedule.class.getName());
 
+    @Override
+    public void setVisible(boolean b){
+        if(b && !LoggedInChecker.loginChecker(this)){
+            return;
+        }
+        
+        super.setVisible(b);
+    }
+    
+    private ArrayList<ClassSession> classList = new ArrayList<>();
+    private ArrayList<Booking> bookingList = new ArrayList<>();
+    private DefaultTableModel tableModel;
+    
     /**
      * Creates new form ManageClassSchedule
      */
     public ManageClassSchedule() {
         initComponents();
+        loadSchedule();
+        
+        datePicker.addDateChangeListener(e -> filterSchedule());
+        txtSearch.getDocument().addDocumentListener(new javax.swing.event.DocumentListener(){
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                filterSchedule();
+            }
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                filterSchedule();
+            }
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                filterSchedule();
+            }
+        });
+    }
+    
+    private void loadSchedule(){
+        try{
+            // clear existing table rows
+            DefaultTableModel model = (DefaultTableModel) tblClass.getModel();
+            model.setRowCount(0);
+            
+            // get current instructor id
+            String instructorId = LoggedIn.getId();
+            if(instructorId == null || instructorId.trim().isEmpty()){
+                JOptionPane.showMessageDialog(null, "Unable to identify the logged-in instructor. Please log in again.");
+                return;
+            }
+            
+            // read class information
+            FileUtil.read("class.txt", classList, ClassSession::fromLine);
+            
+            // declare counters
+            int activeClass = 0;
+            int cancelClass = 0;
+            
+            // display all classes
+            for(ClassSession cs : classList){
+                // only current intructor's class schedule
+                if(!cs.getInstructorId().equals(instructorId)){
+                    continue;
+                }
+            
+                model.addRow(new Object[]{
+                    cs.getClassId(), cs.getClassName(), cs.getDiscipline(), cs.getDate(), cs.getStartTime(), cs.getEndTime(), cs.getFee(), cs.getAvailableSlots(), cs.getStatus()
+                });
+                
+                if(cs.getStatus() == ClassSession.ClassStatus.Available || cs.getStatus() == ClassSession.ClassStatus.Full){
+                    activeClass++;
+                } else if(cs.getStatus() == ClassSession.ClassStatus.Cancelled){
+                    cancelClass++;
+                }
+            }
+            
+            // show message
+            lblTitle.setText("Total Classes: " + model.getRowCount() + "  |  Active Classes: " + activeClass + "  |  Cancelled Classes: " + cancelClass);
+            
+        } catch(Exception e){
+            JOptionPane.showMessageDialog(null, "Error: " + e.getMessage());
+        }
+    }
+    
+    private void filterSchedule(){
+        // clear existing table rows
+        DefaultTableModel model = (DefaultTableModel) tblClass.getModel();
+        model.setRowCount(0);
+        
+        // get current instructor id
+        String instructorId = LoggedIn.getId();
+        if(instructorId == null || instructorId.trim().isEmpty()){
+            JOptionPane.showMessageDialog(null, "Unable to identify the logged-in instructor. Please log in again.");
+            return;
+        }
+        
+        // get filter values
+        String search = txtSearch.getText().trim().toLowerCase();
+        String status = String.valueOf(cmbStatus.getSelectedItem());
+        LocalDate date = datePicker.getDate();
+        
+        // declare counters
+        int activeClass = 0;
+        int cancelClass = 0;
+            
+        // check each class schedule
+        for(ClassSession cs : classList){
+            // only current intructor's class schedule
+            if(!cs.getInstructorId().equals(instructorId)){
+                continue;
+            }
+            
+            if(cs.getStatus() == ClassSession.ClassStatus.Available || cs.getStatus() == ClassSession.ClassStatus.Full){
+                activeClass++;
+            } else if(cs.getStatus() == ClassSession.ClassStatus.Cancelled){
+                cancelClass++;
+            }
+            
+            boolean matchSearch = search.isEmpty() || cs.getClassId().toLowerCase().contains(search) || cs.getClassName().toLowerCase().contains(search) || cs.getDiscipline().toLowerCase().contains(search);
+            boolean matchDate = date == null || cs.getDate().equals(date);
+            boolean matchStatus;
+            if(status.equals("All Status")){
+                matchStatus = true;
+            } else if(status.equals("Active")){
+                matchStatus = cs.getStatus() == ClassSession.ClassStatus.Available || cs.getStatus() == ClassSession.ClassStatus.Full;
+            } else{
+                matchStatus = cs.getStatus().toString().equalsIgnoreCase(status);
+            }
+            
+            if(matchSearch && matchStatus && matchDate){
+                model.addRow(new Object[]{
+                    cs.getClassId(), cs.getClassName(), cs.getDiscipline(), cs.getDate(), cs.getStartTime(), cs.getEndTime(), cs.getFee(), cs.getAvailableSlots(), cs.getStatus()
+                });
+            }
+        }
+            
+        // show message
+        lblTitle.setText("Total Classes: " + model.getRowCount() + "  |  Active Classes: " + activeClass + "  |  Cancelled Classes: " + cancelClass);     
     }
 
     /**
@@ -42,17 +183,23 @@ public class ManageClassSchedule extends javax.swing.JFrame {
         btnUpdate = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setResizable(false);
 
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
         jLabel1.setText("ManageClass Schedule");
+        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
 
         lblTitle.setText("Total Classes: xx   Active: xx   Cancelled: xx");
 
         btnAdd.setText("+ Add Class");
+        btnAdd.addActionListener(this::btnAddActionPerformed);
 
-        cmbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All Status" }));
+        txtSearch.addActionListener(this::txtSearchActionPerformed);
+
+        cmbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All Status", "Active", "Available", "Full", "Cancelled", "Completed" }));
+        cmbStatus.addActionListener(this::cmbStatusActionPerformed);
 
         btnReset.setText("Reset");
+        btnReset.addActionListener(this::btnResetActionPerformed);
 
         tblClass.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -76,10 +223,13 @@ public class ManageClassSchedule extends javax.swing.JFrame {
         jScrollPane1.setViewportView(tblClass);
 
         btnBack.setText("Back");
+        btnBack.addActionListener(this::btnBackActionPerformed);
 
         btnCancel.setText("Cancel Class");
+        btnCancel.addActionListener(this::btnCancelActionPerformed);
 
         btnUpdate.setText("Update");
+        btnUpdate.addActionListener(this::btnUpdateActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -111,7 +261,7 @@ public class ManageClassSchedule extends javax.swing.JFrame {
                         .addComponent(datePicker, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnReset)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 62, Short.MAX_VALUE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 53, Short.MAX_VALUE)
                         .addComponent(btnAdd)))
                 .addGap(31, 31, 31))
         );
@@ -141,7 +291,44 @@ public class ManageClassSchedule extends javax.swing.JFrame {
         );
 
         pack();
+        setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
+        InstructorHome instructorHome = new InstructorHome();
+        instructorHome.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_btnBackActionPerformed
+
+    private void txtSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtSearchActionPerformed
+        filterSchedule();
+    }//GEN-LAST:event_txtSearchActionPerformed
+
+    private void cmbStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbStatusActionPerformed
+        filterSchedule();
+    }//GEN-LAST:event_cmbStatusActionPerformed
+
+    private void btnResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResetActionPerformed
+        txtSearch.setText("");
+        cmbStatus.setSelectedIndex(0);
+        datePicker.clear();
+        
+        filterSchedule();
+    }//GEN-LAST:event_btnResetActionPerformed
+
+    private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
+        AddClass addClass = new AddClass();
+        addClass.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_btnAddActionPerformed
+
+    private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnUpdateActionPerformed
+
+    private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnCancelActionPerformed
 
     /**
      * @param args the command line arguments

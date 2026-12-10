@@ -126,6 +126,9 @@ public class InstructorHome extends javax.swing.JFrame {
 
     private void manageClassBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_manageClassBtnActionPerformed
         // ms
+        ManageClassSchedule manageClass = new ManageClassSchedule();
+        manageClass.setVisible(true);
+        this.dispose();
     }//GEN-LAST:event_manageClassBtnActionPerformed
 
     private void issueFacBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_issueFacBtnActionPerformed
