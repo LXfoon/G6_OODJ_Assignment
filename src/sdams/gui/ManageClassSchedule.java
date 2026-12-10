@@ -228,6 +228,14 @@ public class ManageClassSchedule extends javax.swing.JFrame {
             }
         });
         jScrollPane1.setViewportView(tblClass);
+        if (tblClass.getColumnModel().getColumnCount() > 0) {
+            tblClass.getColumnModel().getColumn(0).setPreferredWidth(40);
+            tblClass.getColumnModel().getColumn(1).setPreferredWidth(150);
+            tblClass.getColumnModel().getColumn(2).setPreferredWidth(100);
+            tblClass.getColumnModel().getColumn(3).setPreferredWidth(80);
+            tblClass.getColumnModel().getColumn(4).setPreferredWidth(75);
+            tblClass.getColumnModel().getColumn(5).setPreferredWidth(75);
+        }
 
         btnBack.setText("Back");
         btnBack.addActionListener(this::btnBackActionPerformed);
