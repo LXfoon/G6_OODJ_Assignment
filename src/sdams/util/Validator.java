@@ -17,13 +17,13 @@ public class Validator {
     private static final Pattern PHONE = Pattern.compile("^(\\+?60|0)?1[0-9]{8,9}$");
     
     public static void userValidator(String name, String email, String password, String phoneNum){
-        if(name.equals("")){
+        if(name.trim().equals("")){
             throw new ValidationException(
                 "Name is required."
             );
         }
         
-        if(password.equals("")){
+        if(password.trim().equals("")){
             throw new ValidationException(
                 "Password is required."
             );
@@ -31,13 +31,13 @@ public class Validator {
         
         if(!email.contains("@") || email.equals("")){
             throw new ValidationException(
-                "Invaild email."
+                "Invalid email."
             );
         }
         
         if(!PHONE.matcher(phoneNum.trim()).matches() || phoneNum.equals("")){
             throw new ValidationException(
-                "Invaild phone number."
+                "Invalid phone number."
             );
         }
     }
