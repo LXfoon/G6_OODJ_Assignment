@@ -161,7 +161,6 @@ public class ManageClassSchedule extends javax.swing.JFrame {
     }
     
     public void refreshSchedule(){
-        classList.clear();
         loadSchedule();
     }
 
@@ -324,12 +323,68 @@ public class ManageClassSchedule extends javax.swing.JFrame {
     private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
         AddClass addClass = new AddClass(this);
         addClass.setLocationRelativeTo(this);
-        addClass.setVisible(true);
         this.setVisible(false);
+        addClass.setVisible(true);
     }//GEN-LAST:event_btnAddActionPerformed
 
     private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
-        // TODO add your handling code here:
+        try{
+            // check selected row
+            int selectedRow = tblClass.getSelectedRow();
+            if(selectedRow == -1){
+                JOptionPane.showMessageDialog(null, "Please select a class to update.");
+                return;
+            }
+            
+            // get selected class id
+            int modelRow = tblClass.convertRowIndexToModel(selectedRow);
+            String classId = tblClass.getModel().getValueAt(modelRow, 0).toString();
+            
+            // get current instructor id
+            String instructorId = LoggedIn.getId();
+            if(instructorId == null || instructorId.trim().isEmpty()){
+                JOptionPane.showMessageDialog(null, "Unable to identify the logged-in instructor. Please log in again.");
+                return;
+            }
+            
+            // read latest class record
+            classList.clear();
+            FileUtil.read("class.txt", classList, ClassSession::fromLine);
+            
+            // find selected class record
+            ClassSession selectedClass = null;
+            for(ClassSession cs : classList){
+                if(cs.getClassId().equals(classId)){
+                    selectedClass = cs;
+                    break;
+                }
+            }
+            
+            // check class record
+            if(selectedClass == null){
+                JOptionPane.showMessageDialog(null, "Class record not found.");
+                return;
+            }
+            
+            if(!selectedClass.getInstructorId().equals(instructorId)){
+                JOptionPane.showMessageDialog(null, "You are not allowed to update this class.");
+                return;
+            }
+            
+            // check class status
+            if(selectedClass.getStatus() != ClassSession.ClassStatus.Available && selectedClass.getStatus() != ClassSession.ClassStatus.Full){
+                JOptionPane.showMessageDialog(null, "Only Available or Full classes can be updated.");
+                return;
+            }
+            
+            // open UpdateClass frame
+            UpdateClass updateClass = new UpdateClass(this, selectedClass.getClassId());
+            updateClass.setLocationRelativeTo(this);
+            this.setVisible(false);
+            updateClass.setVisible(true);
+        } catch(Exception e){
+            JOptionPane.showMessageDialog(null, "Error processing to update class: " + e.getMessage());
+        }
     }//GEN-LAST:event_btnUpdateActionPerformed
 
     private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed
