@@ -193,12 +193,14 @@ public class AddAdmin extends javax.swing.JFrame {
                 throw new ValidationException("Salary must be a valid number.");
             }
             
-            admService.addStaff(nameTxt.getText(), emailTxt.getText(), phoneNumTxt.getText(), "Admin", salary);
+            String id = admService.addStaff(nameTxt.getText(), emailTxt.getText(), phoneNumTxt.getText(), "Admin", salary);
 
-            nameTxt.setText("");
-            emailTxt.setText("");
-            phoneNumTxt.setText("");
-            salaryTxt.setText("");
+            if(id != null){
+                nameTxt.setText("");
+                emailTxt.setText("");
+                phoneNumTxt.setText("");
+                salaryTxt.setText("");
+            }
 
         }catch(ValidationException v){
             JOptionPane.showMessageDialog(null, "Error: "+ v.getMessage());

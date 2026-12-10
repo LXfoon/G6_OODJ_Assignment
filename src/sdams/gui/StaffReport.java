@@ -12,6 +12,7 @@ import org.jfree.chart.JFreeChart;
 import org.jfree.data.general.DefaultPieDataset;
 import sdams.model.Staff;
 import sdams.util.FileUtil;
+import sdams.util.LoggedInChecker;
 import sdams.util.ReportGenerator;
 
 /**
@@ -19,6 +20,14 @@ import sdams.util.ReportGenerator;
  * @author Foon
  */
 public class StaffReport extends javax.swing.JFrame implements ReportGenerator<Staff>{
+    @Override
+    public void setVisible(boolean b){
+        if(b && !LoggedInChecker.loginChecker(this)){
+            return;
+        }
+        
+        super.setVisible(b);
+    }
     ArrayList<Staff> allStaff = new ArrayList<>();
 
     /**
