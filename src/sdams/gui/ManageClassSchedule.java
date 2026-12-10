@@ -159,6 +159,11 @@ public class ManageClassSchedule extends javax.swing.JFrame {
         // show message
         lblTitle.setText("Total Classes: " + model.getRowCount() + "  |  Active Classes: " + activeClass + "  |  Cancelled Classes: " + cancelClass);     
     }
+    
+    public void refreshSchedule(){
+        classList.clear();
+        loadSchedule();
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -317,9 +322,10 @@ public class ManageClassSchedule extends javax.swing.JFrame {
     }//GEN-LAST:event_btnResetActionPerformed
 
     private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
-        AddClass addClass = new AddClass();
+        AddClass addClass = new AddClass(this);
+        addClass.setLocationRelativeTo(this);
         addClass.setVisible(true);
-        this.dispose();
+        this.setVisible(false);
     }//GEN-LAST:event_btnAddActionPerformed
 
     private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed

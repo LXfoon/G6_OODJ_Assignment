@@ -6,3 +6,4 @@ C005|MMA Basics|MMA|009|2027-03-15|09:00|10:30|35.0|Full|0|5
 C006|Taekwondo Basics|Taekwondo|008|2027-02-18|16:00|17:30|45.0|Available|5|5
 C007|Beginner Judo|Judo|006|2027-01-10|11:00|12:30|40.0|Full|0|5
 C008|MMA Basics|MMA|009|2026-11-15|18:00|19:30|35.0|Cancelled|5|5
+C009|Begineer Judo|Judo|006|2026-12-17|01:00|02:30|55.0|Available|10|10

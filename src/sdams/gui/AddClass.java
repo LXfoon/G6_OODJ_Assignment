@@ -4,6 +4,15 @@
  */
 package sdams.gui;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import javax.swing.JOptionPane;
+import sdams.model.ClassSession;
+import sdams.util.FileUtil;
+import sdams.util.Generator;
+import sdams.util.LoggedInChecker;
+
 /**
  *
  * @author Mei Shi
@@ -12,11 +21,28 @@ public class AddClass extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(AddClass.class.getName());
 
+    @Override
+    public void setVisible(boolean b){
+        if(b && !LoggedInChecker.loginChecker(this)){
+            return;
+        }
+        
+        super.setVisible(b);
+    }
+    
+    private ArrayList<ClassSession> classList = new ArrayList<>();
+    private ManageClassSchedule schedule;
+    
     /**
      * Creates new form AddClass
      */
     public AddClass() {
         initComponents();
+    }
+    
+    public AddClass(ManageClassSchedule schedule){
+        initComponents();
+        this.schedule = schedule;
     }
 
     /**
@@ -32,11 +58,10 @@ public class AddClass extends javax.swing.JFrame {
         txtSlots = new javax.swing.JTextField();
         btnBack = new javax.swing.JButton();
         btnAdd = new javax.swing.JButton();
-        btnCancel = new javax.swing.JButton();
+        btnClear = new javax.swing.JButton();
         txtName = new javax.swing.JTextField();
         jLabel4 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
-        jLabel6 = new javax.swing.JLabel();
         txtFee = new javax.swing.JTextField();
         jLabel7 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
@@ -46,18 +71,22 @@ public class AddClass extends javax.swing.JFrame {
         timePickerStart = new com.github.lgooddatepicker.components.TimePicker();
         jLabel9 = new javax.swing.JLabel();
         timePickerEnd = new com.github.lgooddatepicker.components.TimePicker();
+        jLabel2 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setResizable(false);
 
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
         jLabel1.setText("Add New Class Schedule");
+        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
 
         btnBack.setText("Back");
+        btnBack.addActionListener(this::btnBackActionPerformed);
 
         btnAdd.setText("Add");
+        btnAdd.addActionListener(this::btnAddActionPerformed);
 
-        btnCancel.setText("Cancel");
+        btnClear.setText("Clear");
+        btnClear.addActionListener(this::btnClearActionPerformed);
 
         txtName.addActionListener(this::txtNameActionPerformed);
 
@@ -65,17 +94,17 @@ public class AddClass extends javax.swing.JFrame {
 
         jLabel5.setText("Date ");
 
-        jLabel6.setText("Fee (RM)");
-
         jLabel7.setText("Maximum Slots");
 
         jLabel3.setText("Class Name");
 
-        cmbDiscipline.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cmbDiscipline.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Karate", "Judo", "Taekwondo", "MMA" }));
 
         jLabel8.setText("Start Time");
 
         jLabel9.setText("End Time");
+
+        jLabel2.setText("Fee (RM)");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -88,19 +117,9 @@ public class AddClass extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addGap(31, 31, 31)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(jLabel8)
-                        .addGap(38, 38, 38)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(timePickerEnd, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel9)))
-                    .addComponent(timePickerStart, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(jLabel6)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 53, Short.MAX_VALUE)
-                                .addComponent(txtFee, javax.swing.GroupLayout.PREFERRED_SIZE, 338, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(txtFee, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 338, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGroup(layout.createSequentialGroup()
                                 .addComponent(jLabel7)
                                 .addGap(18, 18, 18)
@@ -111,18 +130,27 @@ public class AddClass extends javax.swing.JFrame {
                             .addGroup(layout.createSequentialGroup()
                                 .addComponent(btnBack)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(btnCancel)
+                                .addComponent(btnClear)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addComponent(btnAdd))
                             .addGroup(layout.createSequentialGroup()
                                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(jLabel3)
                                     .addComponent(jLabel4)
-                                    .addComponent(jLabel5))
+                                    .addComponent(jLabel5)
+                                    .addComponent(jLabel2))
                                 .addGap(38, 38, 38)
                                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                                     .addComponent(cmbDiscipline, javax.swing.GroupLayout.PREFERRED_SIZE, 338, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(txtName, javax.swing.GroupLayout.PREFERRED_SIZE, 338, javax.swing.GroupLayout.PREFERRED_SIZE))))))
+                                    .addComponent(txtName, javax.swing.GroupLayout.PREFERRED_SIZE, 338, javax.swing.GroupLayout.PREFERRED_SIZE)))))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel8)
+                            .addComponent(timePickerStart, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(37, 37, 37)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(timePickerEnd, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel9))))
                 .addContainerGap(31, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
@@ -140,8 +168,8 @@ public class AddClass extends javax.swing.JFrame {
                     .addComponent(cmbDiscipline, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel6)
-                    .addComponent(txtFee, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(txtFee, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel2))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel7)
@@ -162,7 +190,7 @@ public class AddClass extends javax.swing.JFrame {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnBack)
                     .addComponent(btnAdd)
-                    .addComponent(btnCancel))
+                    .addComponent(btnClear))
                 .addGap(20, 20, 20))
         );
 
@@ -173,6 +201,124 @@ public class AddClass extends javax.swing.JFrame {
     private void txtNameActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNameActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtNameActionPerformed
+
+    private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
+        try{
+            // get input values
+            String name = txtName.getText().trim();
+            String discipline = String.valueOf(cmbDiscipline.getSelectedItem());
+            String feeTxt = txtFee.getText().trim();
+            String maxSlotsTxt = txtSlots.getText().trim();
+            LocalDate date = datePicker.getDate();
+            LocalTime startTime = timePickerStart.getTime();
+            LocalTime endTime = timePickerEnd.getTime();
+            
+            // check empty field
+            if(name.isEmpty() || discipline.equals("null") || feeTxt.isEmpty() || maxSlotsTxt.isEmpty() || date == null || startTime == null || endTime == null){
+                JOptionPane.showMessageDialog(null, "Please fill in all fields.");
+                return;
+            }
+            
+            // validate fee
+            double fee = Double.parseDouble(feeTxt);
+            if(!Double.isFinite(fee) || fee <= 0){
+                JOptionPane.showMessageDialog(null, "Fee must be greater than RM0.00!");
+                return;
+            }
+            
+            // validate maximum slots
+            int maxSlots = Integer.parseInt(maxSlotsTxt);
+            if(maxSlots <= 0){
+                JOptionPane.showMessageDialog(null, "Maximum slots must be greater than 0!");
+                return;
+            }
+            
+            // validate date
+            if(date.isBefore(LocalDate.now())){
+                JOptionPane.showMessageDialog(null, "Class date cannot be in the past!");
+                return;
+            }
+            
+            // validate start time
+            if(date.equals(LocalDate.now()) && !startTime.isAfter(LocalTime.now())){
+                JOptionPane.showMessageDialog(null, "Start time must be in the future!");
+                return;
+            }
+            
+            // validate end time
+            if(!endTime.isAfter(startTime)){
+                JOptionPane.showMessageDialog(null, "End time must be later than start time!");
+                return;
+            }
+            
+            // get current instructor id
+            String instructorId = LoggedIn.getId();
+            if(instructorId == null || instructorId.trim().isEmpty()){
+                JOptionPane.showMessageDialog(null, "Unable to identify the logged-in instructor. Please log in again.");
+                return;
+            }
+            
+            // generate class id
+            String classId = Generator.idGenerator("C", "class.txt");
+            
+            if(classId == null || classId.trim().isEmpty()){
+                JOptionPane.showMessageDialog(null, "Unable to generate Class ID.");
+                return;
+            }
+            
+            // read existing class records
+            FileUtil.read("class.txt", classList, ClassSession::fromLine);
+            
+            // confirm add class
+            int confirm = JOptionPane.showConfirmDialog(null, "Confirm add " + name + " class?", "Confirm Add New Class Schedule", JOptionPane.YES_NO_OPTION);
+            if(confirm != JOptionPane.YES_OPTION){
+                return;
+            }
+            
+            // create new class schedule record
+            ClassSession newClass = new ClassSession(classId, name, discipline, instructorId, date, startTime, endTime, fee, ClassSession.ClassStatus.Available, maxSlots, maxSlots);
+            classList.add(newClass);
+            
+            // save all class record
+            FileUtil.write("class.txt", classList, ClassSession::toLine);
+            
+            // show success message
+            JOptionPane.showMessageDialog(null, "Class added successfully!\nClass ID: " + classId);
+            
+            // refresh ManageClassSchedule
+            if(schedule != null){
+                schedule.refreshSchedule();
+                schedule.setVisible(true);
+            }
+            
+            this.dispose();
+        } catch(NumberFormatException e){
+            JOptionPane.showMessageDialog(null, "Please enter a valid number for Fee and Maximum Slots.");
+        } catch(Exception e){
+            JOptionPane.showMessageDialog(null, "Error adding class: " + e.getMessage());
+        }
+    }//GEN-LAST:event_btnAddActionPerformed
+
+    private void btnClearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearActionPerformed
+        txtName.setText("");
+        cmbDiscipline.setSelectedIndex(0);
+        txtFee.setText("");
+        txtSlots.setText("");
+        datePicker.setDate(null);
+        timePickerStart.setTime(null);
+        timePickerEnd.setTime(null);
+    }//GEN-LAST:event_btnClearActionPerformed
+
+    private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
+        // confirm close this frame
+        int confirm = JOptionPane.showConfirmDialog(null, "Are you sure you want to leave this page?\nAny unsaved changes will be lost.", "Confirm Leave", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if(confirm == JOptionPane.YES_OPTION){
+            if(schedule != null){
+                schedule.setVisible(true);
+            }
+            this.dispose();
+        }
+    }//GEN-LAST:event_btnBackActionPerformed
 
     /**
      * @param args the command line arguments
@@ -202,14 +348,14 @@ public class AddClass extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAdd;
     private javax.swing.JButton btnBack;
-    private javax.swing.JButton btnCancel;
+    private javax.swing.JButton btnClear;
     private javax.swing.JComboBox<String> cmbDiscipline;
     private com.github.lgooddatepicker.components.DatePicker datePicker;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
