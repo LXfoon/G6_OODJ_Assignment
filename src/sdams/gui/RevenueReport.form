@@ -214,7 +214,7 @@
         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
           <Font name="Segoe UI" size="12" style="2"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="Total Classes:"/>
+        <Property name="text" type="java.lang.String" value="Number of Class Registration: "/>
       </Properties>
     </Component>
     <Component class="javax.swing.JLabel" name="jLabel3">

@@ -188,7 +188,7 @@ public class RevenueReport extends javax.swing.JFrame implements ReportGenerator
         });
 
         jLabel2.setFont(new java.awt.Font("Segoe UI", 2, 12)); // NOI18N
-        jLabel2.setText("Total Classes:");
+        jLabel2.setText("Number of Class Registration: ");
 
         jLabel3.setFont(new java.awt.Font("Segoe UI", 2, 12)); // NOI18N
         jLabel3.setText("Total Revenue:");
@@ -335,8 +335,6 @@ public class RevenueReport extends javax.swing.JFrame implements ReportGenerator
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton backBtn;
-    private javax.swing.JPanel chartHolder;
-    private javax.swing.JPanel chartHolder1;
     private javax.swing.JLabel classCountTxt;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
