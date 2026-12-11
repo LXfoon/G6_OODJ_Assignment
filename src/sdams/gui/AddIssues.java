@@ -16,6 +16,7 @@ import sdams.model.Instructor;
 import sdams.model.IssueRules;
 import sdams.util.FileUtil;
 import sdams.util.Generator;
+import sdams.util.LoggedInChecker;
 
 /**
  *
@@ -24,7 +25,15 @@ import sdams.util.Generator;
 public class AddIssues extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(AddIssues.class.getName());
-
+    
+    @Override
+    public void setVisible(boolean b){
+        if(b && !LoggedInChecker.loginChecker(this)){
+            return;
+        }
+        
+        super.setVisible(b);
+    }
     private final InstructorIssue parent;
     
     public AddIssues(InstructorIssue parent) {

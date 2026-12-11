@@ -10,6 +10,7 @@ import javax.swing.JOptionPane;
 import sdams.model.Equipment;
 import sdams.model.FacilityProblem;
 import sdams.model.IssueRules;
+import sdams.util.LoggedInChecker;
 
 /**
  *
@@ -17,6 +18,14 @@ import sdams.model.IssueRules;
  */
 public class UpdateIssues extends javax.swing.JFrame {
     
+    @Override
+    public void setVisible(boolean b){
+        if(b && !LoggedInChecker.loginChecker(this)){
+            return;
+        }
+        
+        super.setVisible(b);
+    }
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(UpdateIssues.class.getName());
     private final InstructorIssue parent;
     private final String problemId;
