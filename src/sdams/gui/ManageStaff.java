@@ -180,14 +180,6 @@ public class ManageStaff extends javax.swing.JFrame {
         });
         staffTable.getTableHeader().setReorderingAllowed(false);
         jScrollPane1.setViewportView(staffTable);
-        if (staffTable.getColumnModel().getColumnCount() > 0) {
-            staffTable.getColumnModel().getColumn(0).setResizable(false);
-            staffTable.getColumnModel().getColumn(1).setResizable(false);
-            staffTable.getColumnModel().getColumn(2).setResizable(false);
-            staffTable.getColumnModel().getColumn(3).setResizable(false);
-            staffTable.getColumnModel().getColumn(4).setResizable(false);
-            staffTable.getColumnModel().getColumn(5).setResizable(false);
-        }
 
         createBtn.setText("+Create New");
         createBtn.setFocusable(false);
@@ -316,10 +308,6 @@ public class ManageStaff extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Select a staff first.");
             return;
         }
-        int confirm = JOptionPane.showConfirmDialog(this,
-                "Delete staff " + id + "? This cannot be undone.",
-                "Confirm Delete", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-        if (confirm != JOptionPane.YES_OPTION) return;
 
         try {
             service.deleteUser(id);
