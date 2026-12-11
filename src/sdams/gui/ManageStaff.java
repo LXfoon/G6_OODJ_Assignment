@@ -12,6 +12,7 @@ import javax.swing.JOptionPane;
 import javax.swing.RowFilter;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
+import sdams.exception.ValidationException;
 import sdams.model.Admin;
 
 import sdams.model.Staff;
@@ -192,9 +193,11 @@ public class ManageStaff extends javax.swing.JFrame {
         resetBtn.addActionListener(this::resetBtnActionPerformed);
 
         deleteBtn.setText("Delete");
+        deleteBtn.setFocusable(false);
         deleteBtn.addActionListener(this::deleteBtnActionPerformed);
 
         updateBtn.setText("Update");
+        updateBtn.setFocusable(false);
         updateBtn.addActionListener(this::updateBtnActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -309,14 +312,22 @@ public class ManageStaff extends javax.swing.JFrame {
             return;
         }
 
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Deactivate staff " + id + "?\n\n"
+                + "The account will be marked Inactive and cannot log in.",
+                "Confirm Deactivate", JOptionPane.YES_NO_OPTION);
+        if (confirm != JOptionPane.YES_OPTION) return;
+
         try {
             service.deleteUser(id);
-        } catch (RuntimeException ex) {
-            JOptionPane.showMessageDialog(this, 
-                    ex.getMessage() == null ? "Delete failed." : ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        } catch (ValidationException ex) {
+            JOptionPane.showMessageDialog(this,
+                    ex.getMessage() == null ? "Delete failed." : ex.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
+        JOptionPane.showMessageDialog(this, "Staff account deactivated: " + id);
         reload(); 
     }//GEN-LAST:event_deleteBtnActionPerformed
   

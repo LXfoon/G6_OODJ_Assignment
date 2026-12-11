@@ -6,6 +6,7 @@ package sdams.gui;
 
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
+import sdams.exception.ValidationException;
 import sdams.model.ManageStudentServices;
 import sdams.model.Student;
 import sdams.util.LoggedInChecker;
@@ -213,13 +214,13 @@ public class EditStudent extends javax.swing.JFrame {
             }
 
             service.updateUser(editingId, name, email, stu.getPassword(), phone);
-        } catch (RuntimeException ex) {
+        } catch (ValidationException ex) {
             JOptionPane.showMessageDialog(this,
                     ex.getMessage() == null ? "Update failed." : ex.getMessage(),
                     "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
-
+        JOptionPane.showMessageDialog(this, "Student edited successfully!");
         goBack();
     }//GEN-LAST:event_editBtnActionPerformed
 

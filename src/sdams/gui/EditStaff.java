@@ -11,6 +11,7 @@ package sdams.gui;
 
 import java.text.DecimalFormat;
 import javax.swing.JOptionPane;
+import sdams.exception.ValidationException;
 import sdams.model.ManageStaffServices;
 import sdams.model.Staff;
 import sdams.util.LoggedInChecker;
@@ -260,12 +261,12 @@ public class EditStaff extends javax.swing.JFrame {
 
         try {
             service.updateStaff(editingId, name, email, oriStaff.getPassword(), phone, salary);
-        } catch (RuntimeException ex) {
+        } catch (ValidationException ex) {
             JOptionPane.showMessageDialog(this,
                     ex.getMessage() == null ? "Update failed." : ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
-
+        JOptionPane.showMessageDialog(null, "Staff edited successfully!");
         goBack();
     }//GEN-LAST:event_editBtnActionPerformed
 

@@ -6,7 +6,7 @@ package sdams.model;
 
 import java.util.ArrayList;
 import java.util.List;
-import javax.swing.JOptionPane;
+import sdams.exception.ValidationException;
 
 import sdams.util.FileUtil;
 import sdams.util.Generator;
@@ -26,107 +26,105 @@ public class ManageStudentServices implements UserManager {
     private final ArrayList<Student> allStudents = new ArrayList<>();
     private final ArrayList<String> allUserLines = new ArrayList<>();
     
+    private String pendingId;
+    private String pendingPassword;
+    
     @Override
     public void loadUser() {
         allStudents.clear();
         allUserLines.clear();
         allUser.clear();
         FileUtil.read(USER_FILE, allUserLines, stu -> stu);
-        for (String line : allUserLines) {
-            Student stu = Student.fromLine(line);
-            
+        for (String line : allUserLines) {          
             String[] parts = line.split("\\|", -1);
             if (parts.length < 7) continue;
             
+            Student stu = Student.fromLine(line);            
             if (stu != null) {
-                if (!stu.isActive()) continue; // exclude deactivated accounts
                 allStudents.add(stu);
+                allUser.add(stu);
             } else {
+                Staff s = Staff.fromUserLine(line);
+                if (s != null) {
+                    allUser.add(s);
+                    continue;
+                }
                 Manager m = Manager.fromLine(line);
-                if (m != null) allUser.add(m);
+                if (m != null) {
+                    allUser.add(m); 
+                }
             }
-            
         }
     }
     
     @Override
     public void addUser(String name, String email, String phoneNum) {
-        String password = Generator.passwordGenerator();
-        
-        Validator.userValidator(name, email, password, phoneNum);
-        Validator.inputFieldChecker(List.of(name, email, password, phoneNum));
+        clearPending();
         loadUser();
+        String password = Generator.passwordGenerator();
+
+        Validator.userValidator(name, email, password, phoneNum);
         Validator.dupEmailChecker(email, null, allUser);
-        
+        Validator.inputFieldChecker(new ArrayList<>(List.of(name, email, password, phoneNum)));
+
         String id = Generator.idGenerator("", USER_FILE);
         Student student = new Student(id, name, email, password, phoneNum, "Active");
         allUserLines.add(student.toLine());
         allStudents.add(student);
 
-        FileUtil.write(USER_FILE, allUserLines, s -> s);
+        if (!FileUtil.write(USER_FILE, allUserLines, s -> s)) {
+            loadUser();
+            throw new ValidationException("Failed to save new student. Please try again.");
+        }
 
-        JOptionPane.showMessageDialog(null, "Student created successfully!\n\nID: " + id + "\nPassword: " + password);
+        this.pendingId = id;
+        this.pendingPassword = password;
     }
     
     @Override
     public void updateUser(String id, String name, String email, String password, String phoneNum) {
         loadUser();
         Validator.userValidator(name, email, password, phoneNum);
-        
         Validator.dupEmailChecker(email, id, allUser);
-        Validator.inputFieldChecker(new ArrayList<>(List.of(name, email, password)));
+        Validator.inputFieldChecker(new ArrayList<>(List.of(name, email, password, phoneNum)));
 
         Student student = findById(id);
-        if (student == null) {
-            JOptionPane.showMessageDialog(null, "Student not found: " + id);
-            return;
-        }
+        if (student == null) throw new ValidationException("Student not found: " + id);
 
         student.setName(name);
         student.setEmail(email);
         student.setPassword(password);
         student.setPhoneNum(phoneNum);
-
         replaceUserLine(id, student.toLine());
-        FileUtil.write(USER_FILE, allUserLines, stu -> stu);
-        JOptionPane.showMessageDialog(null, "Student edited successfully!");
+
+        if (!FileUtil.write(USER_FILE, allUserLines, s -> s)) {
+            loadUser();
+            throw new ValidationException("Failed to save changes. Please try again.");
+        }
     }
     
     @Override
     public void deleteUser(String id) {
         loadUser();
         Student student = findById(id);
-        if (student == null) {
-            JOptionPane.showMessageDialog(null, "Student not found: " + id);
-            return;
-        }
+        if (student == null) throw new ValidationException("Student not found: " + id);
 
-        if (!student.isActive()) {
-            JOptionPane.showMessageDialog(null, "Student is already inactive: " + id);
-            return;
-        }
+        if (!student.isActive()) throw new ValidationException("Student is already inactive: " + id);
 
-        // cannot deactivate if student has active bookings
         if (hasActiveBookings(id)) {
-            JOptionPane.showMessageDialog(null,
+            throw new ValidationException(
                     "Cannot deactivate this student.\n\n"
                     + "They still have active class bookings.\n"
-                    + "Cancel or complete those bookings first.",
-                    "Active Bookings", JOptionPane.WARNING_MESSAGE);
-            return;
+                    + "Cancel or complete those bookings first.");
         }
-
-        int confirm = JOptionPane.showConfirmDialog(null,
-                "Deactivate student " + id + "?\n\n"
-                + "The account will be marked Inactive and cannot log in.\n",
-                "Confirm Deactivate", JOptionPane.YES_NO_OPTION);
-        if (confirm != JOptionPane.YES_OPTION) return;
 
         student.setStatus("Inactive");
         replaceUserLine(id, student.toLine());
-        FileUtil.write(USER_FILE, allUserLines, s -> s);
 
-        JOptionPane.showMessageDialog(null, "Student account deactivated: " + id);
+        if (!FileUtil.write(USER_FILE, allUserLines, s -> s)) {
+            loadUser();
+            throw new ValidationException("Failed to save changes. Please try again.");
+        }
     }
     
     private boolean hasActiveBookings(String studentId) {
@@ -158,8 +156,12 @@ public class ManageStudentServices implements UserManager {
         return null;
     }
 
-    public int count() { 
-        return allStudents.size(); 
+    public int count() {
+        int n = 0;
+        for (Student s : allStudents) {
+            if (s.isActive()) n++;
+        }
+        return n;
     }
     
     private boolean replaceUserLine(String id, String newLine) {
@@ -171,5 +173,18 @@ public class ManageStudentServices implements UserManager {
             }
         }
         return false;
+    }
+    
+    public String getPendingId() {
+        return this.pendingId;
+    }
+
+    public String getPendingPassword() {
+        return this.pendingPassword;
+    }
+    
+    public void clearPending() {
+        this.pendingId = null;
+        this.pendingPassword = null;
     }
 }

@@ -9,6 +9,7 @@ import javax.swing.JOptionPane;
 import javax.swing.RowFilter;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
+import sdams.exception.ValidationException;
 
 import sdams.model.ManageStudentServices;
 import sdams.model.Student;
@@ -295,15 +296,22 @@ public class ManageStudent extends javax.swing.JFrame {
             return;
         }
 
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Deactivate student " + id + "?\n\n"
+                + "The account will be marked Inactive and cannot log in.\n",
+                "Confirm Deactivate", JOptionPane.YES_NO_OPTION);
+        if (confirm != JOptionPane.YES_OPTION) return;
+
         try {
             service.deleteUser(id);
-        } catch (RuntimeException ex) {
+        } catch (ValidationException ex) {
             JOptionPane.showMessageDialog(this,
                     ex.getMessage() == null ? "Delete failed." : ex.getMessage(),
                     "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
+        JOptionPane.showMessageDialog(this, "Student account deactivated: " + id);
         reload();
     }//GEN-LAST:event_deleteBtnActionPerformed
 
