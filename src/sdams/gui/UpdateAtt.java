@@ -60,7 +60,7 @@ ArrayList<Student> allStudent = new ArrayList<>();
                 model.addRow(new Object[]{
                     a.getAttId(),
                     studentName,
-                    a.getStatus()
+                    a.getStatus().toString()
                 });
             }
             
