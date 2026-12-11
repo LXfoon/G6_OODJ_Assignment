@@ -43,7 +43,7 @@ public class FacilityProblemFrame extends javax.swing.JFrame {
         setLocationRelativeTo(null);
         
         tableProblem.setModel(new DefaultTableModel(
-            new Object[]{"Problem ID", "Equipment ID", "Reported By", "Date Reported", "Status"}, 0) {
+            new Object[]{"Problem ID", "Equipment ID", "Reported By", "Date Reported", "Category", "Status"}, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
@@ -58,7 +58,9 @@ public class FacilityProblemFrame extends javax.swing.JFrame {
             @Override
             public void changedUpdate(javax.swing.event.DocumentEvent e) { applyFilters(); }
             });
+                
         cmbStatus.addActionListener(e -> applyFilters());
+        cmbCategory.addActionListener(e -> applyFilters());
         dpFrom.addDateChangeListener(e -> applyFilters());
         dpTo.addDateChangeListener(e -> applyFilters());
         tableProblem.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
@@ -71,7 +73,9 @@ public class FacilityProblemFrame extends javax.swing.JFrame {
     }
     
     public void loadTable(){
+        list.clear();
         FileUtil.read(FILE, list, FacilityProblem::fromLine);
+        list.removeIf(p -> p == null);
         applyFilters();
     }
     
@@ -80,13 +84,14 @@ public class FacilityProblemFrame extends javax.swing.JFrame {
         model.setRowCount(0);
         for (FacilityProblem fp : data) {
             model.addRow(new Object[]{fp.getProblemId(), fp.getEquipmentId(), fp.getReportedBy(),
-                                        fp.getDateReported(), fp.getStatus()});
+                                        fp.getDateReported(),fp.getCategory(), fp.getStatus()});
         }
     }
     
     public void applyFilters(){
         String key = txfSearch.getText().trim().toLowerCase();
         String sta = String.valueOf(cmbStatus.getSelectedItem());
+        String cat = String.valueOf(cmbCategory.getSelectedItem());
         LocalDate from = dpFrom.getDate();
         LocalDate to = dpTo.getDate();
         
@@ -102,6 +107,8 @@ public class FacilityProblemFrame extends javax.swing.JFrame {
                     || fp.getProblemId().toLowerCase().contains(key);
             boolean matchSta = sta.endsWith("All")
                     || fp.getStatus().equalsIgnoreCase(sta);
+            boolean matchCat = cat.endsWith("All")
+                    || fp.getCategory().equalsIgnoreCase(cat);
             boolean matchDate;
             try{
                 LocalDate d = LocalDate.parse(fp.getDateReported());
@@ -111,7 +118,7 @@ public class FacilityProblemFrame extends javax.swing.JFrame {
                 matchDate = (from == null && to == null);
             }
             
-            if (matchSearch && matchSta && matchDate){
+            if (matchSearch && matchCat && matchSta && matchDate){
                 result.add(fp);
             }
         }
@@ -170,6 +177,7 @@ public class FacilityProblemFrame extends javax.swing.JFrame {
         jLabel5 = new javax.swing.JLabel();
         jScrollPane4 = new javax.swing.JScrollPane();
         txaDetail = new javax.swing.JTextArea();
+        cmbCategory = new javax.swing.JComboBox<>();
 
         jTextArea1.setColumns(20);
         jTextArea1.setRows(5);
@@ -177,8 +185,8 @@ public class FacilityProblemFrame extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 16)); // NOI18N
         jLabel1.setText("Facility Problems");
+        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 16)); // NOI18N
 
         btnBack.setText("Back");
         btnBack.addActionListener(this::btnBackActionPerformed);
@@ -217,6 +225,8 @@ public class FacilityProblemFrame extends javax.swing.JFrame {
         txaDetail.setRows(5);
         jScrollPane4.setViewportView(txaDetail);
 
+        cmbCategory.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Category: All", "Training Mats", "Storage", "Protective Equipment", "Uniforms & Clothing", "Training Equipment", "Fitness Equipment", "Training Accessories" }));
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -247,7 +257,9 @@ public class FacilityProblemFrame extends javax.swing.JFrame {
                                     .addComponent(btnBack, javax.swing.GroupLayout.Alignment.TRAILING)
                                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                                         .addComponent(btnSearch)
-                                        .addGap(124, 124, 124)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                        .addComponent(cmbCategory, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                                         .addComponent(btnReset))))
                             .addGroup(layout.createSequentialGroup()
                                 .addComponent(cmbStatus, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -273,7 +285,8 @@ public class FacilityProblemFrame extends javax.swing.JFrame {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(txfSearch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnReset)
-                    .addComponent(btnSearch))
+                    .addComponent(btnSearch)
+                    .addComponent(cmbCategory, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(cmbStatus, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -311,19 +324,47 @@ public class FacilityProblemFrame extends javax.swing.JFrame {
     private void btnResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResetActionPerformed
         txfSearch.setText("");
         cmbStatus.setSelectedIndex(0);
+        cmbCategory.setSelectedIndex(0);
         dpFrom.clear();
         dpTo.clear();
         applyFilters();
     }//GEN-LAST:event_btnResetActionPerformed
 
     private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
-        FacilityProblem fp = getSelectedProblem();
-        if (fp.getStatus().equalsIgnoreCase("Resolved")) {
-            JOptionPane.showMessageDialog(this, "This problem is already resolved.");
+        // 1. nothing selected -> error dialog, stop
+        FacilityProblem selected = getSelectedProblem();
+        if (selected == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Please select a problem to update.",
+                    "No Problem Selected",
+                    JOptionPane.ERROR_MESSAGE);
             return;
         }
-        if(fp == null){
-            JOptionPane.showMessageDialog(this, "Please select a problem to update.");
+
+        // 2. reload from the file and find the latest copy of the selected problem
+        String id = selected.getProblemId();
+        loadTable();
+        FacilityProblem fp = null;
+        for (FacilityProblem p : list) {
+            if (p.getProblemId().equals(id)) {
+                fp = p;
+                break;
+            }
+        }
+        if (fp == null) {
+            JOptionPane.showMessageDialog(this,
+                    "This problem no longer exists.",
+                    "Problem Not Found",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        // 3. only now is it safe to use fp
+        if (fp.getStatus().equalsIgnoreCase("Resolved")) {
+            JOptionPane.showMessageDialog(this,
+                    "This problem is already resolved.",
+                    "Update Not Allowed",
+                    JOptionPane.WARNING_MESSAGE);
             return;
         }
         new UpdateProblem(this, fp).setVisible(true);
@@ -346,6 +387,7 @@ public class FacilityProblemFrame extends javax.swing.JFrame {
     private javax.swing.JButton btnReset;
     private javax.swing.JButton btnSearch;
     private javax.swing.JButton btnUpdate;
+    private javax.swing.JComboBox<String> cmbCategory;
     private javax.swing.JComboBox<String> cmbStatus;
     private com.github.lgooddatepicker.components.DatePicker dpFrom;
     private com.github.lgooddatepicker.components.DatePicker dpTo;

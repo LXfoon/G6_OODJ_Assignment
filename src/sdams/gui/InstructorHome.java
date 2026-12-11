@@ -133,6 +133,9 @@ public class InstructorHome extends javax.swing.JFrame {
 
     private void issueFacBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_issueFacBtnActionPerformed
         // xy
+        InstructorIssue issueFac = new InstructorIssue();
+        issueFac.setVisible(true);
+        this.dispose();
     }//GEN-LAST:event_issueFacBtnActionPerformed
 
     private void viewRatingsBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_viewRatingsBtnActionPerformed
