@@ -225,7 +225,7 @@ public class ManageStaffServices implements UserManager {
     public int countByType(Class<? extends Staff> type) {
         int n = 0;
         for (Staff s : allStaff) {
-            if (type.isInstance(s)) {
+            if (s.isActive() && type.isInstance(s)) { // only count active staff
                 n++;
             }
         }

@@ -171,12 +171,6 @@ public class ManageStudent extends javax.swing.JFrame {
         });
         studentTable.getTableHeader().setReorderingAllowed(false);
         jScrollPane1.setViewportView(studentTable);
-        if (studentTable.getColumnModel().getColumnCount() > 0) {
-            studentTable.getColumnModel().getColumn(0).setResizable(false);
-            studentTable.getColumnModel().getColumn(1).setResizable(false);
-            studentTable.getColumnModel().getColumn(2).setResizable(false);
-            studentTable.getColumnModel().getColumn(3).setResizable(false);
-        }
 
         backBtn.setText("Back to Main Menu");
         backBtn.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
@@ -300,12 +294,6 @@ public class ManageStudent extends javax.swing.JFrame {
                     JOptionPane.WARNING_MESSAGE);
             return;
         }
-
-        int confirm = JOptionPane.showConfirmDialog(this,
-                "Delete student " + id + "? This cannot be undone.",
-                "Confirm Delete",
-                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-        if (confirm != JOptionPane.YES_OPTION) return;
 
         try {
             service.deleteUser(id);

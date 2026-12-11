@@ -394,7 +394,7 @@ public class ViewPaymentDetails extends javax.swing.JFrame {
 
         tabPane.addTab("Class", classTab);
 
-        backBtn.setText("Back to Main Menu");
+        backBtn.setText("Back");
         backBtn.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         backBtn.setFocusable(false);
         backBtn.addActionListener(this::backBtnActionPerformed);
