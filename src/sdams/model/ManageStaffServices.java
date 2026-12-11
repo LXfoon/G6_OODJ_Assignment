@@ -100,6 +100,8 @@ public class ManageStaffServices implements UserManager {
         clearPending();
 
         String shortRole = normalizeRole(role);
+        System.out.println(role);
+        System.out.println(shortRole);
         Staff staff = switch (shortRole) {
             case "Instructor" ->  new Instructor(id, name, email, password, phone, "Active", salary);
             case "Facilities" -> new FacOfficer(id, name, email, password, phone, "Active", salary);
@@ -225,8 +227,8 @@ public class ManageStaffServices implements UserManager {
         
         return switch (r) {
             case "instructor" -> "Instructor";
-            case "facilities" -> "Facilities";
-            case "attendance" -> "Attendance";
+            case "facilities officer" -> "Facilities";
+            case "attendance officer" -> "Attendance";
             case "admin" -> "Admin";
             default -> "Instructor";
         };
