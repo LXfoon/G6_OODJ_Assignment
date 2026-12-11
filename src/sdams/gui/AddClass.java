@@ -280,10 +280,9 @@ public class AddClass extends javax.swing.JFrame {
             classList.add(newClass);
             
             // save all class record
-            FileUtil.write("class.txt", classList, ClassSession::toLine);
-            
-            // show success message
-            JOptionPane.showMessageDialog(null, "Class added successfully!\nClass ID: " + classId);
+            if(FileUtil.write("class.txt", classList, ClassSession::toLine)){
+                JOptionPane.showMessageDialog(null, "Class added successfully!\nClass ID: " + classId);
+            }
             
             // refresh ManageClassSchedule
             if(schedule != null){

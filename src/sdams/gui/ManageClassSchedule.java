@@ -493,13 +493,18 @@ public class ManageClassSchedule extends javax.swing.JFrame {
             }
             
             // save update
-            FileUtil.write("booking.txt", bookingList, Booking::toLine);
-            FileUtil.write("class.txt", classList, ClassSession::toLine);
-            FileUtil.write("payment.txt", paymentList, Payment::toLine);
-            
-            loadSchedule();
-            JOptionPane.showMessageDialog(null, "Class cancelled successfully!\n" 
+            if(FileUtil.write("booking.txt", bookingList, Booking::toLine)
+                    && FileUtil.write("class.txt", classList, ClassSession::toLine)
+                    && FileUtil.write("payment.txt", paymentList, Payment::toLine)){
+                JOptionPane.showMessageDialog(null, "Class cancelled successfully!\n" 
                     + "Related bookings have been cancelled and paid payments have been marked as refunded.");
+                loadSchedule();
+            } else{
+                JOptionPane.showMessageDialog(null,
+                        "Failed to save all records. Some records may have been partially updated. Please contact the Administrator.", 
+                        "Warning",
+                        JOptionPane.WARNING_MESSAGE);
+            }
         } catch(Exception e){
             JOptionPane.showMessageDialog(null, "Error cancelling class: " + e.getMessage());
         }
@@ -578,13 +583,18 @@ public class ManageClassSchedule extends javax.swing.JFrame {
             }
             
             // save update
-            FileUtil.write("booking.txt", bookingList, Booking::toLine);
-            FileUtil.write("class.txt", classList, ClassSession::toLine);
-            
-            JOptionPane.showMessageDialog(null, "Class and related bookings have been marked as Completed!");
-            
-            // Refresh schedule table
-            refreshSchedule();
+            if(FileUtil.write("booking.txt", bookingList, Booking::toLine) 
+                    && FileUtil.write("class.txt", classList, ClassSession::toLine)){
+                JOptionPane.showMessageDialog(null, "Class and related bookings have been marked as Completed!");
+                
+                // Refresh schedule table
+                refreshSchedule();
+            } else{
+                JOptionPane.showMessageDialog(null,
+                        "Failed to save all records. Some records may have been partially updated. Please contact the Administrator.",
+                        "Warning",
+                        JOptionPane.WARNING_MESSAGE);
+            }
         } catch(Exception e){
             JOptionPane.showMessageDialog(null, "Error mark as completed the class: " + e.getMessage());
         }

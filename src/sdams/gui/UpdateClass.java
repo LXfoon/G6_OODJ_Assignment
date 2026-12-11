@@ -426,33 +426,42 @@ public class UpdateClass extends javax.swing.JFrame {
             }
             
             // save update class schedule record
-            FileUtil.write("class.txt", classList, ClassSession::toLine);
+            if(FileUtil.write("class.txt", classList, ClassSession::toLine)){
             
-            // update related bookings if schedule changed
-            if(scheduleChanged){
-                FileUtil.read("booking.txt", bookingList, Booking::fromLine);
-                for(Booking b : bookingList){
-                    if(b.getClassId().equals(classId)){
-                        if(b.getStatus() == Booking.BookingStatus.Booked){
-                            b.setStatus(Booking.BookingStatus.Rescheduled);
+                // update related bookings if schedule changed
+                if(scheduleChanged){
+                    FileUtil.read("booking.txt", bookingList, Booking::fromLine);
+                    for(Booking b : bookingList){
+                        if(b.getClassId().equals(classId)){
+                            if(b.getStatus() == Booking.BookingStatus.Booked){
+                                b.setStatus(Booking.BookingStatus.Rescheduled);
+                            }
                         }
+                    }
+
+                    // save updated booking record
+                    if(!FileUtil.write("booking.txt", bookingList, Booking::toLine)){
+                        JOptionPane.showMessageDialog(null,
+                                "Class schedule was saved, but related bookings may not have been updated. Please contact the Administrator.",
+                                "Warning",
+                                JOptionPane.WARNING_MESSAGE);
+                        return;
                     }
                 }
                 
-                // save updated booking record
-                FileUtil.write("booking.txt", bookingList, Booking::toLine);
+                // Show success message
+                JOptionPane.showMessageDialog(null, "Class updated successfully!");
+
+                // refresh ManageClassSchedule
+                if(schedule != null){
+                    schedule.refreshSchedule();
+                    schedule.setVisible(true);
+                }
+
+                this.dispose();
+            } else{
+                return;
             }
-            
-            // show success message
-            JOptionPane.showMessageDialog(null, "Class updated successfully!");
-            
-            // refresh ManageClassSchedule
-            if(schedule != null){
-                schedule.refreshSchedule();
-                schedule.setVisible(true);
-            }
-            
-            this.dispose();
         } catch(NumberFormatException e){
             JOptionPane.showMessageDialog(null, "Please enter a valid number for Fee and Maximum Slots.");
         } catch(Exception e){
