@@ -504,12 +504,11 @@ public class MyBookings extends javax.swing.JFrame {
             }
 
             // save update
-            FileUtil.write("booking.txt", bookingList, Booking::toLine);
-            FileUtil.write("class.txt", classList, ClassSession::toLine);
-
+            if(FileUtil.write("booking.txt", bookingList, Booking::toLine) && FileUtil.write("class.txt", classList, ClassSession::toLine)){
+                JOptionPane.showMessageDialog(null, "Booking successfully cancelled. No refund will be provided!");
+            }
             // refresh table
-            loadBooking();
-            JOptionPane.showMessageDialog(null, "Booking successfully cancelled. No refund will be provided!");
+            loadBooking();  
         } catch(Exception e) {
             JOptionPane.showMessageDialog(null, "Error cancelling booking: " + e.getMessage());
         }

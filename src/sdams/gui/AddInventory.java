@@ -214,9 +214,10 @@ public class AddInventory extends javax.swing.JFrame {
             }
             
             list.add(new Equipment(id, name, category, quantity, condition, location));
-            FileUtil.write(FILE, list, Equipment::toLine);
+            if(FileUtil.write(FILE, list, Equipment::toLine)){
+                JOptionPane.showMessageDialog(this, "Equipment " +id+ " added.");    
+            }
             
-            JOptionPane.showMessageDialog(this, "Equipment " +id+ " added.");
             parent.loadTable();
             this.dispose();
             

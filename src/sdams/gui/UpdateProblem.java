@@ -235,9 +235,9 @@ public class UpdateProblem extends javax.swing.JFrame {
                 }
             }
             
-            FileUtil.write(FILE, all, FacilityProblem::toLine);
-            
-            JOptionPane.showMessageDialog(this, "Problem " + problem.getProblemId() + " updated.");
+            if(FileUtil.write(FILE, all, FacilityProblem::toLine)){
+                JOptionPane.showMessageDialog(this, "Problem " + problem.getProblemId() + " updated.");
+            }
             parent.loadTable();
             this.dispose();
         }catch (ValidationException ex){

@@ -364,9 +364,9 @@ public class RateInstructor extends javax.swing.JFrame {
             latestRating.setStatus(Rating.RatingStatus.Rated);
             
             // save updated rating records
-            FileUtil.write("rating.txt", ratingList, Rating::toLine);
-            
-            JOptionPane.showMessageDialog(null, "Rating submitted successfully!");
+            if(FileUtil.write("rating.txt", ratingList, Rating::toLine)){
+                JOptionPane.showMessageDialog(null, "Rating submitted successfully!");
+            }
             
             InstructorRating instructorRating = new InstructorRating();
             instructorRating.setVisible(true);

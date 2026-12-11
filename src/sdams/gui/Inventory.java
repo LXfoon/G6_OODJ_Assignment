@@ -283,9 +283,10 @@ public class Inventory extends javax.swing.JFrame {
         ArrayList<Equipment> all = new ArrayList<>();
         FileUtil.read(FILE, all, Equipment::fromLine);
         all.removeIf(e -> e.getEquipmentId().equals(id));
-        FileUtil.write(FILE, all, Equipment::toLine);
+        if(FileUtil.write(FILE, all, Equipment::toLine)){
+            JOptionPane.showMessageDialog(this, "Equipment " + id + " deleted.");
+        }
         
-        JOptionPane.showMessageDialog(this, "Equipment " + id + " deleted.");
         loadTable();
     }//GEN-LAST:event_btnDeleteActionPerformed
 

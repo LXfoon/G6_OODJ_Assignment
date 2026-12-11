@@ -189,8 +189,9 @@ ArrayList<Student> allStudent = new ArrayList<>();
                 }
             }
         }
-        FileUtil.write("attendance.txt", allAtt, AttendanceRecord::toLine);
-        JOptionPane.showMessageDialog(null, "Attendance Record Updated Successfully!");
+        if(FileUtil.write("attendance.txt", allAtt, AttendanceRecord::toLine)){
+            JOptionPane.showMessageDialog(null, "Attendance Record Updated Successfully!");
+        }
         
         ManageAtt manage = new ManageAtt();
         manage.setVisible(true);

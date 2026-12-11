@@ -256,9 +256,9 @@ public class EditProfile extends javax.swing.JFrame {
         String newLine = user.toLine();
         
         lines.set(currentIndex, newLine);
-        FileUtil.write(USER_FILE, lines, s -> s);
-
-        JOptionPane.showMessageDialog(this, "Profile updated.");
+        if(FileUtil.write(USER_FILE, lines, s -> s)){
+            JOptionPane.showMessageDialog(this, "Profile updated.");
+        }
         goBack();
     }//GEN-LAST:event_saveBtnActionPerformed
 

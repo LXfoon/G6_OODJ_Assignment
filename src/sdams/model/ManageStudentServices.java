@@ -63,9 +63,10 @@ public class ManageStudentServices implements UserManager {
         allUserLines.add(student.toLine());
         allStudents.add(student);
 
-        FileUtil.write(USER_FILE, allUserLines, s -> s);
-
-        JOptionPane.showMessageDialog(null, "Student created successfully!\n\nID: " + id + "\nPassword: " + password);
+        if(FileUtil.write(USER_FILE, allUserLines, s -> s)){
+            JOptionPane.showMessageDialog(null, "Student created successfully!\n\nID: " + id + "\nPassword: " + password);
+        }
+        
     }
     
     @Override
@@ -88,8 +89,9 @@ public class ManageStudentServices implements UserManager {
         student.setPhoneNum(phoneNum);
 
         replaceUserLine(id, student.toLine());
-        FileUtil.write(USER_FILE, allUserLines, stu -> stu);
-        JOptionPane.showMessageDialog(null, "Student edited successfully!");
+        if(FileUtil.write(USER_FILE, allUserLines, stu -> stu)){
+            JOptionPane.showMessageDialog(null, "Student edited successfully!");            
+        }
     }
     
     @Override
@@ -124,9 +126,9 @@ public class ManageStudentServices implements UserManager {
 
         student.setStatus("Inactive");
         replaceUserLine(id, student.toLine());
-        FileUtil.write(USER_FILE, allUserLines, s -> s);
-
-        JOptionPane.showMessageDialog(null, "Student account deactivated: " + id);
+        if(FileUtil.write(USER_FILE, allUserLines, s -> s)){
+            JOptionPane.showMessageDialog(null, "Student account deactivated: " + id);
+        }
     }
     
     private boolean hasActiveBookings(String studentId) {

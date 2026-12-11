@@ -455,10 +455,12 @@ public class Reschedule extends javax.swing.JFrame {
             selectedBooking.setStatus(Booking.BookingStatus.Booked);
             
             // save
-            FileUtil.write("booking.txt", bookingList, Booking::toLine);
-            FileUtil.write("class.txt", classList, ClassSession::toLine);
-            
-            JOptionPane.showMessageDialog(null, "Booking has been successfully rescheduled.");
+            if(FileUtil.write("booking.txt", bookingList, Booking::toLine) && FileUtil.write("class.txt", classList, ClassSession::toLine)){
+                //NOTE: IF WRITE TO CLASS FAILS BUT BOOKING SUCCEEDS, BOOKING WILL STILL WRITE
+                JOptionPane.showMessageDialog(null, "Booking has been successfully rescheduled.");
+            } else {
+                return;
+            }
             
             // return to MyBookings.java
             MyBookings myBookings = new MyBookings();

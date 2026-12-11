@@ -106,15 +106,21 @@ public class ManageStaffServices implements UserManager {
         allStaff.add(staff);
         allUserLines.add(staff.toLine());
 
-        FileUtil.write(USER_FILE, allUserLines, s -> s);
-        writeSalaryFile();
-
-        JOptionPane.showMessageDialog(null, "Staff created successfully!\n\nID: " + id + "\nPassword: " + password);
-        return id;
+        if(FileUtil.write(USER_FILE, allUserLines, s -> s) && writeSalaryFile()){
+            JOptionPane.showMessageDialog(null, "Staff created successfully!\n\nID: " + id + "\nPassword: " + password);
+            return id;
+        }
+        return null;
     }
     
     @Override
     public void updateUser(String id, String name, String email, String password, String phoneNum) {
+        if(tryUpdateUser(id, name, email, password, phoneNum)){
+            JOptionPane.showMessageDialog(null, "Staff edited successfully!");
+        }
+    }
+    
+    public boolean tryUpdateUser(String id, String name, String email, String password, String phoneNum){
         // role cannot be edited
         Validator.userValidator(name, email, password, phoneNum);
         Validator.dupEmailChecker(email, id, allUser); //CHANGED
@@ -123,7 +129,7 @@ public class ManageStaffServices implements UserManager {
         Staff staff = findById(id);
         if (staff == null) {
             JOptionPane.showMessageDialog(null, "Staff not found: " + id);
-            return;
+            return false;
         }
         staff.setName(name);
         staff.setEmail(email);
@@ -131,7 +137,10 @@ public class ManageStaffServices implements UserManager {
         staff.setPhoneNum(phoneNum);
 
         replaceUserLine(id, staff.toLine());
-        FileUtil.write(USER_FILE, allUserLines, s -> s);
+        if(FileUtil.write(USER_FILE, allUserLines, s -> s)){
+            return true;
+        }
+        return false;
     }
     
     public void updateStaff(String id, String name, String email, String password, String phoneNum, double salary) {
@@ -148,12 +157,20 @@ public class ManageStaffServices implements UserManager {
             return;
         }
         
-        updateUser(id, name, email, password, phoneNum);
-        
+        boolean isUserUpdated;
+        try{
+            isUserUpdated = tryUpdateUser(id, name, email, password, phoneNum);
+        } catch (RuntimeException ex){
+            JOptionPane.showMessageDialog(null,
+                ex.getMessage() == null ? "Validation failed." : ex.getMessage(),
+                "Validation", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        if(!isUserUpdated) return;
         staff.setSalary(salary); 
-        writeSalaryFile();
-        
-        JOptionPane.showMessageDialog(null, "Staff edited successfully!");
+        if(writeSalaryFile()){
+            JOptionPane.showMessageDialog(null, "Staff edited successfully!");
+        }
     }
 
     @Override
@@ -188,9 +205,9 @@ public class ManageStaffServices implements UserManager {
 
         staff.setStatus("Inactive");
         replaceUserLine(id, staff.toLine());
-        FileUtil.write(USER_FILE, allUserLines, s -> s);
-
-        JOptionPane.showMessageDialog(null, "Staff account deactivated: " + id);
+        if(FileUtil.write(USER_FILE, allUserLines, s -> s)){
+            JOptionPane.showMessageDialog(null, "Staff account deactivated: " + id);
+        }
     }
 
     private boolean hasActiveClasses(String instructorId) {
@@ -261,11 +278,13 @@ public class ManageStaffServices implements UserManager {
         }
     }
 
-    private void writeSalaryFile() {
+    private boolean writeSalaryFile() {
         ArrayList<String> lines = new ArrayList<>();
         for (Staff s : allStaff) {
             lines.add(s.toSalaryLine());
         }
-        FileUtil.write(STAFF_FILE, lines, s -> s);
+        boolean ok = FileUtil.write(STAFF_FILE, lines, s -> s);
+        if(ok) System.out.println("Salary saved.");
+        return ok;
     }
 }

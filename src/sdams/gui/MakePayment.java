@@ -379,9 +379,9 @@ public class MakePayment extends javax.swing.JFrame {
             paymentList.set(paymentIndex, updatedPayment);
             
             // save updated payment record
-            FileUtil.write("payment.txt", paymentList, Payment::toLine);
-            
-            JOptionPane.showMessageDialog(null, "Payment successful! Thank you!");
+            if(FileUtil.write("payment.txt", paymentList, Payment::toLine)){
+                JOptionPane.showMessageDialog(null, "Payment successful! Thank you!");
+            }
             
             // close this form and return to previous form
             if(fromManagePayment){

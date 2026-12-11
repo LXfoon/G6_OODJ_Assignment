@@ -205,9 +205,10 @@ public class UpdateInventory extends javax.swing.JFrame {
                 }
             }
             
-            FileUtil.write(FILE, list, Equipment::toLine);
+            if(FileUtil.write(FILE, list, Equipment::toLine)){
+                JOptionPane.showMessageDialog(this, "Equipment "+id+ " updated.");
+            }
             
-            JOptionPane.showMessageDialog(this, "Equipment "+id+ " updated.");
             parent.loadTable();
             this.dispose();
             

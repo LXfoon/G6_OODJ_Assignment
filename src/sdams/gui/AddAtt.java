@@ -206,8 +206,9 @@ public class AddAtt extends javax.swing.JFrame {
             allAtt.add(newAttendance);
         }
         
-        FileUtil.write("attendance.txt", allAtt, AttendanceRecord::toLine);
-        JOptionPane.showMessageDialog(null, "Attendance Record Saved!");
+        if(FileUtil.write("attendance.txt", allAtt, AttendanceRecord::toLine)){
+            JOptionPane.showMessageDialog(null, "Attendance Record Saved!");
+        }
         new ManageAtt().setVisible(true);
         this.dispose();
     }//GEN-LAST:event_saveBtnActionPerformed
