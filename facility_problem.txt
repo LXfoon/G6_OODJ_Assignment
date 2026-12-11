@@ -3,4 +3,4 @@ FP002|E001|Training Equipment|Punching bag chain is loose|Gan|2026-11-10|In Prog
 FP003|E004|Storage|Cabinet door will not close|Gan|2026-11-02|Resolved|Hinge replaced on 5 Nov
 FP004|E002|Protective Equipment|Sparring gloves have split seams|Ariana Tan|2026-11-15|Pending|
 FP005|E005|Protective Equipment|Goggle straps are overstretched|Gan|2026-11-16|In Progress|Replacement goggle straps have been ordered from supplier
-FP006|E004|Storage|Cabinet cannot be closed|Ariana Tan|2026-12-10|Pending|
+FP006|E004|Storage|Cabinet cannot be closed|Ariana Tan|2026-12-10|Resolved|The door skrew is missing and it done fixing on 11st December
