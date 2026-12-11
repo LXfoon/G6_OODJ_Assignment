@@ -31,13 +31,13 @@ public class Validator {
         
         if(!email.contains("@") || email.equals("")){
             throw new ValidationException(
-                "Invaild email."
+                "Invalid email."
             );
         }
         
         if(!PHONE.matcher(phoneNum.trim()).matches() || phoneNum.equals("")){
             throw new ValidationException(
-                "Invaild phone number."
+                "Invalid phone number."
             );
         }
     }
