@@ -188,6 +188,7 @@ public class ManageClassSchedule extends javax.swing.JFrame {
         btnBack = new javax.swing.JButton();
         btnCancel = new javax.swing.JButton();
         btnUpdate = new javax.swing.JButton();
+        btnMarkCompleted = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setResizable(false);
@@ -246,6 +247,10 @@ public class ManageClassSchedule extends javax.swing.JFrame {
         btnUpdate.setText("Update");
         btnUpdate.addActionListener(this::btnUpdateActionPerformed);
 
+        btnMarkCompleted.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnMarkCompleted.setText("Mark as Completed");
+        btnMarkCompleted.addActionListener(this::btnMarkCompletedActionPerformed);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -265,8 +270,10 @@ public class ManageClassSchedule extends javax.swing.JFrame {
                         .addComponent(btnBack)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(btnUpdate)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(btnCancel))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnCancel)
+                        .addGap(18, 18, 18)
+                        .addComponent(btnMarkCompleted))
                     .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                         .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 248, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -301,7 +308,8 @@ public class ManageClassSchedule extends javax.swing.JFrame {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnBack)
                     .addComponent(btnCancel)
-                    .addComponent(btnUpdate))
+                    .addComponent(btnUpdate)
+                    .addComponent(btnMarkCompleted))
                 .addGap(20, 20, 20))
         );
 
@@ -441,7 +449,7 @@ public class ManageClassSchedule extends javax.swing.JFrame {
                 return;
             }
 
-            // check booking ownership
+            // check instructor ownership
             if(!selectedClass.getInstructorId().equals(instructorId)){
                 JOptionPane.showMessageDialog(null, "You are not allowed to cancel this class!");
                 return;
@@ -497,6 +505,91 @@ public class ManageClassSchedule extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_btnCancelActionPerformed
 
+    private void btnMarkCompletedActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMarkCompletedActionPerformed
+        try{
+            // must select a row
+            int selectedRow = tblClass.getSelectedRow();
+            if(selectedRow == -1){
+                JOptionPane.showMessageDialog(null, "Please select a class first.");
+                return;
+            }
+            
+            // get selected class ID
+            int modelRow = tblClass.convertRowIndexToModel(selectedRow);
+            String classId = tblClass.getModel().getValueAt(modelRow, 0).toString();
+            
+            // get current instructor id
+            String instructorId = LoggedIn.getId();
+            if(instructorId == null || instructorId.trim().isEmpty()){
+                JOptionPane.showMessageDialog(null, "Unable to identify the logged-in instructor. Please log in again.");
+                return;
+            }
+            
+            // reload latest records
+            classList.clear();
+            FileUtil.read("class.txt", classList, ClassSession::fromLine);
+            
+            // find selected class
+            ClassSession selectedClass = null;
+            for(ClassSession cs : classList){
+                if(cs.getClassId().equals(classId)){
+                    selectedClass = cs;
+                    break;
+                }
+            }
+
+            if(selectedClass == null){
+                JOptionPane.showMessageDialog(null, "Class records not found.");
+                return;
+            }
+            
+            // check instructor ownership
+            if(!selectedClass.getInstructorId().equals(instructorId)){
+                JOptionPane.showMessageDialog(null, "You are not allowed to mark this class as completed!");
+                return;
+            }
+            
+            // check class status
+            if(selectedClass.getStatus() != ClassSession.ClassStatus.Available && selectedClass.getStatus() != ClassSession.ClassStatus.Full){
+                JOptionPane.showMessageDialog(null, "Only Available or Full classes can be Marked as Completed.");
+                return;
+            }
+            
+            // confirm completion
+            int confirm = JOptionPane.showConfirmDialog(null, "Are you sure you want to mark this class as Completed?", "Confirm Completion", JOptionPane.YES_NO_OPTION);
+            if(confirm != JOptionPane.YES_OPTION){
+                return;
+            }
+            
+            // updated class status
+            selectedClass.setStatus(ClassSession.ClassStatus.Completed);
+            
+            // read latest booking record
+            ArrayList<Booking> bookingList = new ArrayList<>();
+            FileUtil.read("booking.txt", bookingList, Booking::fromLine);
+            
+            // update related booking status
+            for(Booking b : bookingList){
+                if(b.getClassId().equals(classId) 
+                        && (b.getStatus() == Booking.BookingStatus.Booked
+                        || b.getStatus() == Booking.BookingStatus.Rescheduled)){
+                    b.setStatus(Booking.BookingStatus.Completed);
+                }
+            }
+            
+            // save update
+            FileUtil.write("booking.txt", bookingList, Booking::toLine);
+            FileUtil.write("class.txt", classList, ClassSession::toLine);
+            
+            JOptionPane.showMessageDialog(null, "Class and related bookings have been marked as Completed!");
+            
+            // Refresh schedule table
+            refreshSchedule();
+        } catch(Exception e){
+            JOptionPane.showMessageDialog(null, "Error mark as completed the class: " + e.getMessage());
+        }
+    }//GEN-LAST:event_btnMarkCompletedActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -526,6 +619,7 @@ public class ManageClassSchedule extends javax.swing.JFrame {
     private javax.swing.JButton btnAdd;
     private javax.swing.JButton btnBack;
     private javax.swing.JButton btnCancel;
+    private javax.swing.JButton btnMarkCompleted;
     private javax.swing.JButton btnReset;
     private javax.swing.JButton btnUpdate;
     private javax.swing.JComboBox<String> cmbStatus;

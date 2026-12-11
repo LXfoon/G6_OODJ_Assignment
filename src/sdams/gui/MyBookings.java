@@ -86,6 +86,9 @@ public class MyBookings extends javax.swing.JFrame {
             }
         
             // get information from booking records and other records
+            bookingList.clear();
+            classList.clear();
+            paymentList.clear();
             FileUtil.read("booking.txt", bookingList, Booking::fromLine);
             FileUtil.read("class.txt", classList, ClassSession::fromLine);
             FileUtil.read("payment.txt", paymentList, Payment::fromLine);
@@ -412,6 +415,9 @@ public class MyBookings extends javax.swing.JFrame {
             }
 
             // reload latest records
+            bookingList.clear();
+            classList.clear();
+            paymentList.clear();
             FileUtil.read("booking.txt", bookingList, Booking::fromLine);
             FileUtil.read("class.txt", classList, ClassSession::fromLine);
             FileUtil.read("payment.txt", paymentList, Payment::fromLine);
@@ -533,6 +539,8 @@ public class MyBookings extends javax.swing.JFrame {
                 return;
             }
             
+            bookingList.clear();
+            paymentList.clear();
             FileUtil.read("booking.txt", bookingList, Booking::fromLine);
             FileUtil.read("payment.txt", paymentList, Payment::fromLine);
             
@@ -555,8 +563,10 @@ public class MyBookings extends javax.swing.JFrame {
             }
             
             // check booking status
-            if(selectedBooking.getStatus() != Booking.BookingStatus.Booked && selectedBooking.getStatus() != Booking.BookingStatus.Rescheduled){
-                JOptionPane.showMessageDialog(null, "Only Booked or Rescheduled bookings can make payment. Please choose Booked bookings.");
+            if(selectedBooking.getStatus() != Booking.BookingStatus.Booked 
+                    && selectedBooking.getStatus() != Booking.BookingStatus.Rescheduled
+                    && selectedBooking.getStatus() != Booking.BookingStatus.Completed){
+                JOptionPane.showMessageDialog(null, "Only Booked, Rescheduled, or Completed bookings can make payment.");
                 return;
             }
             
@@ -608,6 +618,7 @@ public class MyBookings extends javax.swing.JFrame {
                 return;
             }
             
+            bookingList.clear();
             FileUtil.read("booking.txt", bookingList, Booking::fromLine);
             
             Booking selectedBooking = null;
@@ -628,9 +639,9 @@ public class MyBookings extends javax.swing.JFrame {
                 return;
             }
             
-            // check booking status
-            if(selectedBooking.getStatus() != Booking.BookingStatus.Booked && selectedBooking.getStatus() != Booking.BookingStatus.Rescheduled){
-                JOptionPane.showMessageDialog(null, "Only Booked or Rescheduled bookings can reschedule. Please choose Booked bookings.");
+            if(selectedBooking.getStatus() != Booking.BookingStatus.Booked 
+                    && selectedBooking.getStatus() != Booking.BookingStatus.Rescheduled){
+                JOptionPane.showMessageDialog(null, "Only Booked or Rescheduled bookings can be rescheduled.");
                 return;
             }
             
