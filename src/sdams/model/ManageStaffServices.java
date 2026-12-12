@@ -12,9 +12,9 @@ package sdams.model;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JOptionPane;
-
-import sdams.util.Generator;
+import sdams.exception.ValidationException;
 import sdams.util.FileUtil;
+import sdams.util.Generator;
 import sdams.util.UserManager;
 import sdams.util.Validator;
 
@@ -27,6 +27,7 @@ public class ManageStaffServices implements UserManager {
     private final ArrayList<Staff> allStaff = new ArrayList<>();
     private final ArrayList<User> allUser = new ArrayList<>();
     private final ArrayList<String> allUserLines = new ArrayList<>();
+    private final ArrayList<String> salaryLines = new ArrayList<>();
     
     private String pendingId;
     private String pendingPassword;
@@ -35,25 +36,30 @@ public class ManageStaffServices implements UserManager {
     public void loadUser() {
         allStaff.clear();
         allUser.clear();
+        allUserLines.clear();
+        salaryLines.clear();
         
-        ArrayList<String> salaryLines = new ArrayList<>();
         FileUtil.read(STAFF_FILE, salaryLines, s -> s);
-        
         FileUtil.read(USER_FILE, allUserLines, s -> s);
         
         for (String line : allUserLines) {
             Staff s = Staff.fromLines(line, salaryLines);
             
             if (s != null) {
-                if (!s.isActive()) continue; // exclude deactivated users
                 allStaff.add(s);  
                 allUser.add(s);
             } else {
+                Student stu = Student.fromLine(line);
+                if (stu != null) {
+                    allUser.add(stu);
+                    continue;
+                }
                 Manager m = Manager.fromLine(line);
-                if (m != null) allUser.add(m); // <- XW CHANGED
+                if (m != null) {
+                    allUser.add(m); 
+                }
             }
         }
-        
     }
     
     @Override
@@ -62,7 +68,7 @@ public class ManageStaffServices implements UserManager {
         String password = Generator.passwordGenerator();
         Validator.userValidator(name, email, password, phoneNum);
         Validator.dupEmailChecker(email, null, allUser); 
-        Validator.inputFieldChecker(new ArrayList<>(List.of(name, email, password)));
+        Validator.inputFieldChecker(new ArrayList<>(List.of(name, email, password, phoneNum)));
         String id = Generator.idGenerator("", USER_FILE);
 
         this.pendingId = id;
@@ -92,8 +98,6 @@ public class ManageStaffServices implements UserManager {
         String password = pendingPassword;
         clearPending();
 
-        loadUser();
-
         String shortRole = normalizeRole(role);
         Staff staff = switch (shortRole) {
             case "Instructor" ->  new Instructor(id, name, email, password, phone, "Active", salary);
@@ -105,111 +109,77 @@ public class ManageStaffServices implements UserManager {
 
         allStaff.add(staff);
         allUserLines.add(staff.toLine());
+        salaryLines.add(staff.toSalaryLine());
 
-        if(FileUtil.write(USER_FILE, allUserLines, s -> s) && writeSalaryFile()){
+        if (saveBothFiles()) {
             JOptionPane.showMessageDialog(null, "Staff created successfully!\n\nID: " + id + "\nPassword: " + password);
-            return id;
-        }
-        return null;
+        } else {
+            loadUser();
+            return null;
+        }       
+        return id;
     }
     
     @Override
     public void updateUser(String id, String name, String email, String password, String phoneNum) {
-        if(tryUpdateUser(id, name, email, password, phoneNum)){
-            JOptionPane.showMessageDialog(null, "Staff edited successfully!");
-        }
-    }
-    
-    public boolean tryUpdateUser(String id, String name, String email, String password, String phoneNum){
+        loadUser();
         // role cannot be edited
         Validator.userValidator(name, email, password, phoneNum);
-        Validator.dupEmailChecker(email, id, allUser); //CHANGED
-        Validator.inputFieldChecker(new ArrayList<>(List.of(name, email, password))); //CHANGED
+        Validator.dupEmailChecker(email, id, allUser);
+        Validator.inputFieldChecker(new ArrayList<>(List.of(name, email, password, phoneNum)));
 
         Staff staff = findById(id);
-        if (staff == null) {
-            JOptionPane.showMessageDialog(null, "Staff not found: " + id);
-            return false;
-        }
+        if (staff == null) throw new ValidationException("Staff not found: " + id);
+
         staff.setName(name);
         staff.setEmail(email);
         staff.setPassword(password);
         staff.setPhoneNum(phoneNum);
-
         replaceUserLine(id, staff.toLine());
-        if(FileUtil.write(USER_FILE, allUserLines, s -> s)){
-            return true;
-        }
-        return false;
     }
     
     public void updateStaff(String id, String name, String email, String password, String phoneNum, double salary) {
-        loadUser();
-        Staff staff = findById(id);
-        if (staff == null) {
-            JOptionPane.showMessageDialog(null, "Staff not found: " + id);
-            return;
-        }
-        
         if (salary < 0) {
-            JOptionPane.showMessageDialog(null, "Salary must be 0 or greater.",
-                    "Error", JOptionPane.ERROR_MESSAGE);
-            return;
+            throw new ValidationException("Salary must be 0 or greater.");
+        }
+
+        updateUser(id, name, email, password, phoneNum);
+        
+        Staff staff = findById(id);
+        staff.setSalary(salary); 
+        replaceSalaryLine(staff);
+        
+        if (!saveBothFiles()) {
+            loadUser();
+            throw new ValidationException("Failed to save changes. Please try again.");
         }
         
-        boolean isUserUpdated;
-        try{
-            isUserUpdated = tryUpdateUser(id, name, email, password, phoneNum);
-        } catch (RuntimeException ex){
-            JOptionPane.showMessageDialog(null,
-                ex.getMessage() == null ? "Validation failed." : ex.getMessage(),
-                "Validation", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-        if(!isUserUpdated) return;
-        staff.setSalary(salary); 
-        if(writeSalaryFile()){
-            JOptionPane.showMessageDialog(null, "Staff edited successfully!");
-        }
+        return;
     }
 
     @Override
     public void deleteUser(String id) {
         loadUser();
         Staff staff = findById(id);
-        if (staff == null) {
-            JOptionPane.showMessageDialog(null, "Staff not found: " + id);
-            return;
-        }
+        if (staff == null) throw new ValidationException("Staff not found: " + id);
 
-        if (!staff.isActive()) {
-            JOptionPane.showMessageDialog(null, "Staff is already inactive: " + id);
-            return;
-        }
+        if (!staff.isActive()) throw new ValidationException("Staff is already inactive: " + id);
 
-        // cannot deactivate if instructor has upcoming classes
         if (staff instanceof Instructor && hasActiveClasses(id)) {
-            JOptionPane.showMessageDialog(null,
+            throw new ValidationException(
                     "Cannot deactivate this instructor.\n\n"
                     + "They still have upcoming classes scheduled.\n"
-                    + "Complete or cancel those classes first.",
-                    "Active Classes", JOptionPane.WARNING_MESSAGE);
-            return;
+                    + "Complete or cancel those classes first.");
         }
-
-        int confirm = JOptionPane.showConfirmDialog(null,
-                "Deactivate staff " + id + "?\n\n"
-                + "The account will be marked Inactive and cannot log in.",
-                "Confirm Deactivate", JOptionPane.YES_NO_OPTION);
-        if (confirm != JOptionPane.YES_OPTION) return;
 
         staff.setStatus("Inactive");
         replaceUserLine(id, staff.toLine());
-        if(FileUtil.write(USER_FILE, allUserLines, s -> s)){
-            JOptionPane.showMessageDialog(null, "Staff account deactivated: " + id);
+
+        if (!FileUtil.write(USER_FILE, allUserLines, s -> s)) {
+            loadUser();
+            throw new ValidationException("Failed to save changes. Please try again.");
         }
     }
-
     private boolean hasActiveClasses(String instructorId) {
         ArrayList<String> lines = new ArrayList<>();
         FileUtil.read(CLASS_FILE, lines, s -> s);
@@ -242,7 +212,7 @@ public class ManageStaffServices implements UserManager {
     public int countByType(Class<? extends Staff> type) {
         int n = 0;
         for (Staff s : allStaff) {
-            if (type.isInstance(s)) {
+            if (s.isActive() && type.isInstance(s)) { // only count active staff
                 n++;
             }
         }
@@ -255,8 +225,8 @@ public class ManageStaffServices implements UserManager {
         
         return switch (r) {
             case "instructor" -> "Instructor";
-            case "facilities" -> "Facilities";
-            case "attendance" -> "Attendance";
+            case "facilities officer" -> "Facilities";
+            case "attendance officer" -> "Attendance";
             case "admin" -> "Admin";
             default -> "Instructor";
         };
@@ -278,13 +248,35 @@ public class ManageStaffServices implements UserManager {
         }
     }
 
-    private boolean writeSalaryFile() {
-        ArrayList<String> lines = new ArrayList<>();
-        for (Staff s : allStaff) {
-            lines.add(s.toSalaryLine());
+    private void replaceSalaryLine(Staff staff) {
+        for (int i = 0; i < salaryLines.size(); i++) {
+            String[] p = salaryLines.get(i).split("\\|", -1);
+            if (p.length >= 2 && p[0].trim().equals(staff.getId())) {
+                salaryLines.set(i, staff.toSalaryLine());
+                return;
+            }
         }
-        boolean ok = FileUtil.write(STAFF_FILE, lines, s -> s);
-        if(ok) System.out.println("Salary saved.");
-        return ok;
+        salaryLines.add(staff.toSalaryLine());// append if not found
+    }
+    
+    private boolean saveBothFiles() { // make sure both files in sync
+        ArrayList<String> userBackup  = new ArrayList<>();
+        ArrayList<String> staffBackup = new ArrayList<>();
+        FileUtil.read(USER_FILE,  userBackup,  s -> s);
+        FileUtil.read(STAFF_FILE, staffBackup, s -> s);
+
+        if (!FileUtil.write(USER_FILE, allUserLines, s -> s)) {
+            // rollback both files
+            FileUtil.write(USER_FILE,  userBackup,  s -> s);
+            FileUtil.write(STAFF_FILE, staffBackup, s -> s);
+            return false;
+        }
+        if (!FileUtil.write(STAFF_FILE, salaryLines, s -> s)) {
+            // rollback both files
+            FileUtil.write(USER_FILE,  userBackup,  s -> s);
+            FileUtil.write(STAFF_FILE, staffBackup, s -> s);
+            return false;
+        }
+        return true; 
     }
 }

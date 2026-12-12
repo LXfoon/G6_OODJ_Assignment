@@ -5,6 +5,7 @@
 package sdams.gui;
 
 import javax.swing.JOptionPane;
+import sdams.exception.ValidationException;
 import sdams.model.ManageStudentServices;
 import sdams.util.LoggedInChecker;
 
@@ -173,12 +174,19 @@ public class AddStudent extends javax.swing.JFrame {
 
         try {
             service.addUser(name, email, phone);
-        } catch (RuntimeException ex) {
+        } catch (ValidationException ex) {
             JOptionPane.showMessageDialog(this,
                     ex.getMessage() == null ? "Validation failed." : ex.getMessage(),
                     "Validation", JOptionPane.ERROR_MESSAGE);
             return;
         }
+        
+        String id = service.getPendingId();
+        String password = service.getPendingPassword();
+        service.clearPending();
+        
+        JOptionPane.showMessageDialog(this,
+            "Student created successfully!\n\nID: " + id + "\nPassword: " + password);
         goBack();
     }//GEN-LAST:event_createBtnActionPerformed
 

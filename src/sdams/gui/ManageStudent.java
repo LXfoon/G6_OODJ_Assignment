@@ -9,6 +9,7 @@ import javax.swing.JOptionPane;
 import javax.swing.RowFilter;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
+import sdams.exception.ValidationException;
 
 import sdams.model.ManageStudentServices;
 import sdams.model.Student;
@@ -171,12 +172,6 @@ public class ManageStudent extends javax.swing.JFrame {
         });
         studentTable.getTableHeader().setReorderingAllowed(false);
         jScrollPane1.setViewportView(studentTable);
-        if (studentTable.getColumnModel().getColumnCount() > 0) {
-            studentTable.getColumnModel().getColumn(0).setResizable(false);
-            studentTable.getColumnModel().getColumn(1).setResizable(false);
-            studentTable.getColumnModel().getColumn(2).setResizable(false);
-            studentTable.getColumnModel().getColumn(3).setResizable(false);
-        }
 
         backBtn.setText("Back to Main Menu");
         backBtn.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
@@ -302,20 +297,21 @@ public class ManageStudent extends javax.swing.JFrame {
         }
 
         int confirm = JOptionPane.showConfirmDialog(this,
-                "Delete student " + id + "? This cannot be undone.",
-                "Confirm Delete",
-                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+                "Deactivate student " + id + "?\n\n"
+                + "The account will be marked Inactive and cannot log in.\n",
+                "Confirm Deactivate", JOptionPane.YES_NO_OPTION);
         if (confirm != JOptionPane.YES_OPTION) return;
 
         try {
             service.deleteUser(id);
-        } catch (RuntimeException ex) {
+        } catch (ValidationException ex) {
             JOptionPane.showMessageDialog(this,
                     ex.getMessage() == null ? "Delete failed." : ex.getMessage(),
                     "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
+        JOptionPane.showMessageDialog(this, "Student account deactivated: " + id);
         reload();
     }//GEN-LAST:event_deleteBtnActionPerformed
 

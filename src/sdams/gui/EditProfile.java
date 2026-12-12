@@ -8,6 +8,7 @@ import java.awt.Window;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JOptionPane;
+import sdams.exception.ValidationException;
 import sdams.model.Admin;
 import sdams.model.AttOfficer;
 import sdams.model.FacOfficer;
@@ -241,7 +242,7 @@ public class EditProfile extends javax.swing.JFrame {
             Validator.userValidator(name, email, password, phone);
             Validator.inputFieldChecker(List.of(name, email, password, phone));
             Validator.dupEmailChecker(email, userId, allUsers);
-        } catch (RuntimeException ex) {
+        } catch (ValidationException ex) {
             JOptionPane.showMessageDialog(this,
                     ex.getMessage() == null ? "Invalid input." : ex.getMessage(),
                     "Validation", JOptionPane.ERROR_MESSAGE);
@@ -256,9 +257,15 @@ public class EditProfile extends javax.swing.JFrame {
         String newLine = user.toLine();
         
         lines.set(currentIndex, newLine);
-        if(FileUtil.write(USER_FILE, lines, s -> s)){
-            JOptionPane.showMessageDialog(this, "Profile updated.");
+        if (!FileUtil.write(USER_FILE, lines, s -> s)) {
+            user = findUserById();
+            JOptionPane.showMessageDialog(this,
+                    "Failed to save profile. Please try again.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            return;
         }
+
+        JOptionPane.showMessageDialog(this, "Profile updated.");
         goBack();
     }//GEN-LAST:event_saveBtnActionPerformed
 
@@ -336,6 +343,7 @@ public class EditProfile extends javax.swing.JFrame {
     }
     
     private void loadProfile() {
+        if (user == null) return;
         nameTxt.setText(user.getName());
         emailTxt.setText(user.getEmail());
         pswTxt.setText(user.getPassword());

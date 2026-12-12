@@ -316,8 +316,10 @@ public class MakePayment extends javax.swing.JFrame {
             }
             
             // check booking status
-            if(selectedBooking.getStatus() != Booking.BookingStatus.Booked){
-                JOptionPane.showMessageDialog(null, "Only Booked bookings can make payment. Please choose Booked bookings.");
+            if(selectedBooking.getStatus() != Booking.BookingStatus.Booked
+                    && selectedBooking.getStatus() != Booking.BookingStatus.Rescheduled
+                    && selectedBooking.getStatus() != Booking.BookingStatus.Completed){
+                JOptionPane.showMessageDialog(null, "Only Booked, Rescheduled, or Completed bookings can make payment.");
                 return;
             }
             

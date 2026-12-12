@@ -82,8 +82,8 @@ public class Reschedule extends javax.swing.JFrame {
             }
             
             // Only Booked booking can reschedule
-            if(selectedBooking.getStatus() != Booking.BookingStatus.Booked){
-                JOptionPane.showMessageDialog(null, "Only Booked bookings can be reschedulled.");
+            if(selectedBooking.getStatus() != Booking.BookingStatus.Booked && selectedBooking.getStatus() != Booking.BookingStatus.Rescheduled){
+                JOptionPane.showMessageDialog(null, "Only Booked or Rescheduled bookings can be reschedulled.");
                 return;
             }
             
@@ -367,9 +367,15 @@ public class Reschedule extends javax.swing.JFrame {
                 JOptionPane.showMessageDialog(null, "Booking record not found.");
             return;
             }
+            
+            // check booking ownership
+            if(!selectedBooking.getStudentId().equals(studentId)){
+                JOptionPane.showMessageDialog(null, "You are not allowed to reschedule another student's booking!");
+                return;
+            }
 
             // check booking status
-            if(selectedBooking.getStatus() != Booking.BookingStatus.Booked){
+            if(selectedBooking.getStatus() != Booking.BookingStatus.Booked && selectedBooking.getStatus() != Booking.BookingStatus.Rescheduled){
                 JOptionPane.showMessageDialog(null, "This booking cannot be rescheduled.");
                 return;
             }
@@ -455,17 +461,19 @@ public class Reschedule extends javax.swing.JFrame {
             selectedBooking.setStatus(Booking.BookingStatus.Booked);
             
             // save
-            if(FileUtil.write("booking.txt", bookingList, Booking::toLine) && FileUtil.write("class.txt", classList, ClassSession::toLine)){
-                //NOTE: IF WRITE TO CLASS FAILS BUT BOOKING SUCCEEDS, BOOKING WILL STILL WRITE
+            if(FileUtil.write("booking.txt", bookingList, Booking::toLine) &&
+                    FileUtil.write("class.txt", classList, ClassSession::toLine)){
                 JOptionPane.showMessageDialog(null, "Booking has been successfully rescheduled.");
-            } else {
-                return;
+                
+                // return to MyBookings.java
+                MyBookings myBookings = new MyBookings();
+                myBookings.setVisible(true);
+                this.dispose();
+            } else{
+                JOptionPane.showMessageDialog(null, "Booking may be partially updated. Please contact the Administrator.",
+                        "Warning",
+                        JOptionPane.WARNING_MESSAGE);
             }
-            
-            // return to MyBookings.java
-            MyBookings myBookings = new MyBookings();
-            myBookings.setVisible(true);
-            this.dispose();
         } catch(Exception e){
             JOptionPane.showMessageDialog(null, "Error processing reschedule: " + e.getMessage());
         } 

@@ -122,22 +122,38 @@ public class Login extends javax.swing.JFrame {
             String line;
             String role = "";
             boolean found = false;
+            boolean foundInactive = false;
             
             while((line = br.readLine()) != null){
-                String parts[] = line.split("\\|");
-                role = parts[5];
-                if(email.equals(parts[2]) && password.equals(parts[3])){
-                    found = true;
-                    LoggedIn.setId(parts[0]);
-                    LoggedIn.setUsername(parts[1]);
-                    JOptionPane.showMessageDialog(null, "Login Successful");
-                    break;
-                }
+                line = line.trim();
+                if (line.isEmpty()) continue;
                 
+                String parts[] = line.split("\\|");
+                
+                if (!email.equals(parts[2]) || !password.equals(parts[3])) continue;
+                    
+                // Status check: cannot log in if account deactivated
+                String status = parts[6].trim();
+                
+                if ("Active".equalsIgnoreCase(status)) {
+                    found = true;
+                    role = parts[5].trim();
+                    LoggedIn.setId(parts[0].trim());
+                    LoggedIn.setUsername(parts[1].trim());
+                    break;
+                }else{
+                    foundInactive = true;
+                }
             }
             
             if(!found){
-                JOptionPane.showMessageDialog(null, "Invalid Login");
+                if (foundInactive) {
+                    JOptionPane.showMessageDialog(null,
+                            "This account has been deactivated.",
+                            "Account Deactivated", JOptionPane.WARNING_MESSAGE);
+                } else {
+                    JOptionPane.showMessageDialog(null, "Invalid Login");
+                }
             } else {
                 if(role.equalsIgnoreCase("Manager")){
                     ManagerHome mHome = new ManagerHome();
@@ -154,6 +170,9 @@ public class Login extends javax.swing.JFrame {
                 }else if(role.equalsIgnoreCase("Facilities")){
                     FacilitiesOfficerHome facHome = new FacilitiesOfficerHome();
                     facHome.setVisible(true);
+                }else if(role.equalsIgnoreCase("Instructor")){
+                    InstructorHome insHome = new InstructorHome();
+                    insHome.setVisible(true);
                 }
                 this.dispose(); //close login
             }
