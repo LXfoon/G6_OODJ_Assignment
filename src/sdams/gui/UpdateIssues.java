@@ -59,7 +59,7 @@ public class UpdateIssues extends javax.swing.JFrame {
         syncCategory(false);  
         
         String block = IssueRules.whyNotChangeable(p, LoggedIn.getUsername(), "update");
-        if (block != null) {            // not Pending, or not yours: show it read-only
+        if (block != null) {
             txfEquipment.setEditable(false);
             cmbCategory.setEnabled(false);
             dpDate.setEnabled(false);
@@ -268,10 +268,9 @@ public class UpdateIssues extends javax.swing.JFrame {
                 return;
             }
             equipmentId = eq.getEquipmentId().trim();
-            category = eq.getCategory().trim();     // the category always comes from equipment.txt
+            category = eq.getCategory().trim();
         }
 
-        // 3. change the fresh record and save
         current.setEquipmentId(equipmentId);
         current.setCategory(category);
         current.setDescription(desc);

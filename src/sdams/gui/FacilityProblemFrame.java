@@ -35,9 +35,6 @@ public class FacilityProblemFrame extends javax.swing.JFrame {
     private ArrayList<FacilityProblem> list = new ArrayList<>();
     private static final String FILE = "facility_problem.txt";
 
-    /**
-     * Creates new form FacilitiesProblem
-     */
     public FacilityProblemFrame() {
         initComponents();
         setLocationRelativeTo(null);
@@ -341,7 +338,6 @@ public class FacilityProblemFrame extends javax.swing.JFrame {
             return;
         }
 
-        // 2. reload from the file and find the latest copy of the selected problem
         String id = selected.getProblemId();
         loadTable();
         FacilityProblem fp = null;
@@ -359,7 +355,6 @@ public class FacilityProblemFrame extends javax.swing.JFrame {
             return;
         }
 
-        // 3. only now is it safe to use fp
         if (fp.getStatus().equalsIgnoreCase("Resolved")) {
             JOptionPane.showMessageDialog(this,
                     "This problem is already resolved.",

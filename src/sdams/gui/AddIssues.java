@@ -257,18 +257,18 @@ public class AddIssues extends javax.swing.JFrame {
                 return;
             }
             equipmentId = eq.getEquipmentId().trim();
-            category = eq.getCategory().trim();     // the category always comes from equipment.txt
+            category = eq.getCategory().trim();
         }
 
         ArrayList<FacilityProblem> all = IssueRules.loadAll();
         String id = txfIssue.getText().trim();
-        if (IssueRules.findById(all, id) != null) {          // someone else used this ID meanwhile
+        if (IssueRules.findById(all, id) != null) {
             id = Generator.idGenerator("FP", IssueRules.FILE);
         }
         all.add(new FacilityProblem(id, equipmentId, category, desc,
                 reportedBy, date.toString(), "Pending", ""));
         IssueRules.saveAll(all);
-
+        
         JOptionPane.showMessageDialog(this, "Problem " + id + " reported successfully.");
         parent.loadData();
         this.dispose();

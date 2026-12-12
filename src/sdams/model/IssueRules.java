@@ -57,7 +57,6 @@ public class IssueRules {
                 && p.getStatus().trim().equalsIgnoreCase("Pending");
     }
 
-    // action = "update" or "delete". null = allowed, otherwise the reason.
     public static String whyNotChangeable(FacilityProblem p, String user, String action) {
         if (p == null) {
             return "This problem no longer exists.";
@@ -72,7 +71,6 @@ public class IssueRules {
         return null;
     }
 
-    // One-time repair: makes every stored category equal to its equipment's category in equipment.txt
     public static void repairCategories() {
         ArrayList<Equipment> eqList = new ArrayList<>();
         FileUtil.read("equipment.txt", eqList, Equipment::fromLine);
