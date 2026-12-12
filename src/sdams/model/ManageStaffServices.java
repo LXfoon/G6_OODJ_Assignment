@@ -154,6 +154,10 @@ public class ManageStaffServices implements UserManager {
             throw new ValidationException("Failed to save changes. Please try again.");
         }
         
+        if (saveBothFiles()) {
+            JOptionPane.showMessageDialog(null, "Staff " + id + " updated successfully!");
+        } 
+        
         return;
     }
 
@@ -171,13 +175,15 @@ public class ManageStaffServices implements UserManager {
                     + "They still have upcoming classes scheduled.\n"
                     + "Complete or cancel those classes first.");
         }
-
+        
         staff.setStatus("Inactive");
         replaceUserLine(id, staff.toLine());
 
         if (!FileUtil.write(USER_FILE, allUserLines, s -> s)) {
             loadUser();
             throw new ValidationException("Failed to save changes. Please try again.");
+        } else {
+            JOptionPane.showMessageDialog(null, "Staff "+ id + " has been set to inactive.");
         }
     }
     private boolean hasActiveClasses(String instructorId) {

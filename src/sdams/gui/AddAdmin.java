@@ -211,6 +211,7 @@ public class AddAdmin extends javax.swing.JFrame {
         nameTxt.setText("");
         emailTxt.setText("");
         phoneNumTxt.setText("");
+        salaryTxt.setText("");
     }//GEN-LAST:event_clearBtnActionPerformed
 
     private void phoneNumTxtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_phoneNumTxtActionPerformed

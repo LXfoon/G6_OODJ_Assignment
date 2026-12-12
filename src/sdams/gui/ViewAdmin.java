@@ -264,6 +264,12 @@ public class ViewAdmin extends javax.swing.JFrame {
     }//GEN-LAST:event_updateBtnActionPerformed
 
     private void deleteBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_deleteBtnActionPerformed
+        int confirm = JOptionPane.showConfirmDialog(null,
+            "Deactivate staff " + id + "?\n\n"
+            + "The account will be marked Inactive and cannot log in.",
+            "Confirm Deactivate", JOptionPane.YES_NO_OPTION);
+        if (confirm != JOptionPane.YES_OPTION) return;
+
         manageAd.deleteUser(id);
         manage.setVisible(true);
         manage.refreshTable();

@@ -482,7 +482,11 @@ TreeMap<String, int[]> classes = new TreeMap<>();
         String studFilter = studentSel == null ? "All" : studentSel.toString();
 
         Object classSel = classDropdown.getSelectedItem();
-        String classFilter = classSel == null ? "All" : classSel.toString();
+        String classFilterId = "All";
+        if(classSel != null){
+            String selVal = classSel.toString();
+            classFilterId = selVal.contains("-") ? selVal.split("-")[0].trim() : selVal.trim();
+        }
                 
         boolean updateStud = false;
         boolean updateClass = false;
@@ -490,17 +494,16 @@ TreeMap<String, int[]> classes = new TreeMap<>();
         for(AttendanceRecord a : allAtt){
             if(a.getAttId() == null || a.getClassId() == null || a.getStudentId() == null) continue;
             String studentName = getStudentName(a.getStudentId()).toLowerCase();
-            String className = getClassName(a.getClassId()).toLowerCase();
             
             boolean matchStud = studFilter.equals("All") || studentName.equalsIgnoreCase(studFilter);
-            boolean matchClass = classFilter.equals("All") || className.equalsIgnoreCase(classFilter);
+            boolean matchClass = classFilterId.equals("All") || a.getClassId().equalsIgnoreCase(classFilterId);
             
             if(matchStud && matchClass){
                 getStatusCount(classes, a.getClassId(), a);
                 getStatusCount(students, a.getStudentId(), a);
                 
                 if(!studFilter.equals("All")) updateStud = true;
-                if(!classFilter.equals("All")) updateClass = true;
+                if(!classFilterId.equals("All")) updateClass = true;
             }
         }
         
@@ -543,7 +546,7 @@ TreeMap<String, int[]> classes = new TreeMap<>();
             }
             
             if(a.getClassId() != null){
-                classLists.add(getClassName(a.getClassId()));
+                classLists.add(a.getClassId() + " - " + getClassName(a.getClassId()));
             }
         }
         
