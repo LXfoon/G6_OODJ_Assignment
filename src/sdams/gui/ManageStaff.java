@@ -302,7 +302,6 @@ public class ManageStaff extends javax.swing.JFrame {
         EditStaff updateStaff = new EditStaff(id); 
         updateStaff.setVisible(true);
         this.dispose();
-
     }//GEN-LAST:event_updateBtnActionPerformed
 
     private void deleteBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_deleteBtnActionPerformed
@@ -326,8 +325,6 @@ public class ManageStaff extends javax.swing.JFrame {
                     "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
-
-        JOptionPane.showMessageDialog(this, "Staff account deactivated: " + id);
         reload(); 
     }//GEN-LAST:event_deleteBtnActionPerformed
   

@@ -150,21 +150,22 @@ public class InsViewRatings extends javax.swing.JFrame {
     }
     
     private void updateTotal() {
-         int totalRated = 0;
-        int totalUnrated = 0;
-        for (Rating r : allRatings) {
-            if (isRated(r)) {
-                totalRated++;
-            }
-            else if (r != null && r.getStatus() == Rating.RatingStatus.Unrated) {
-                totalUnrated++;
-            }
-        }
-        int totalAll = totalRated + totalUnrated;
+        int totalRated = 0;
+        for (Rating r : allRatings) if (isRated(r)) totalRated++;
+        int totalUnrated = allRatings.size() - totalRated;
+        int totalAll = allRatings.size();
 
-        ratingsTotal.setText("Total Ratings: " + totalAll 
-                + " (Rated: " + totalRated 
-                + ", Unrated: " + totalUnrated + ")");
+        int visibleAll = ratingsTable.getRowCount();
+
+        if (visibleAll == totalAll) {
+            ratingsTotal.setText("Total Ratings: " + totalAll 
+                    + " (Rated: " + totalRated 
+                    + ", Unrated: " + totalUnrated + ")");
+        } else {
+            ratingsTotal.setText("Showing " + visibleAll + " of " + totalAll
+                    + " (Rated: " + totalRated 
+                    + ", Unrated: " + totalUnrated + ")");
+        }
     }
 
     /**

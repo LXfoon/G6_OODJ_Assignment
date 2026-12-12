@@ -266,7 +266,6 @@ public class EditStaff extends javax.swing.JFrame {
                     ex.getMessage() == null ? "Update failed." : ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        JOptionPane.showMessageDialog(null, "Staff edited successfully!");
         goBack();
     }//GEN-LAST:event_editBtnActionPerformed
 

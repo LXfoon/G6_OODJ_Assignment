@@ -29,7 +29,7 @@ public class AdminHome extends javax.swing.JFrame {
     public AdminHome() {
         initComponents();
         setLocationRelativeTo(null);
-        welcometxt.setText("Welcome, "+ LoggedIn.getUsername());
+        welcometxt.setText("Welcome back, "+ LoggedIn.getUsername());
     }
 
     /**
@@ -48,12 +48,13 @@ public class AdminHome extends javax.swing.JFrame {
         viewPaymentBtn = new javax.swing.JButton();
         logOutBtn = new javax.swing.JButton();
         editProfileBtn = new javax.swing.JButton();
+        pageTitle = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        welcometxt.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        welcometxt.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         welcometxt.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        welcometxt.setText("Welcome, admin!");
+        welcometxt.setText("Welcome back, admin!");
         welcometxt.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         welcometxt.setFocusable(false);
         welcometxt.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
@@ -99,7 +100,7 @@ public class AdminHome extends javax.swing.JFrame {
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                .addGap(18, 18, 18)
+                .addContainerGap(14, Short.MAX_VALUE)
                 .addComponent(manageStaffBtn)
                 .addGap(18, 18, 18)
                 .addComponent(manageStudentBtn)
@@ -108,28 +109,36 @@ public class AdminHome extends javax.swing.JFrame {
                 .addGap(18, 18, 18)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(logOutBtn)
-                    .addComponent(editProfileBtn))
-                .addContainerGap(49, Short.MAX_VALUE))
+                    .addComponent(editProfileBtn)))
         );
+
+        pageTitle.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        pageTitle.setText("Admin Home Page");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(100, 100, 100)
-                .addComponent(welcometxt, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGap(100, 100, 100))
             .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(73, 73, 73)
+                .addComponent(welcometxt, javax.swing.GroupLayout.PREFERRED_SIZE, 350, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(pageTitle)
+                .addGap(140, 140, 140))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(30, 30, 30)
-                .addComponent(welcometxt, javax.swing.GroupLayout.DEFAULT_SIZE, 33, Short.MAX_VALUE)
+                .addGap(37, 37, 37)
+                .addComponent(pageTitle)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGap(18, 18, 18))
+                .addComponent(welcometxt, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(39, Short.MAX_VALUE))
         );
 
         pack();
@@ -197,6 +206,7 @@ public class AdminHome extends javax.swing.JFrame {
     private javax.swing.JButton logOutBtn;
     private javax.swing.JButton manageStaffBtn;
     private javax.swing.JButton manageStudentBtn;
+    private javax.swing.JLabel pageTitle;
     private javax.swing.JButton viewPaymentBtn;
     private javax.swing.JLabel welcometxt;
     // End of variables declaration//GEN-END:variables
