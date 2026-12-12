@@ -461,15 +461,19 @@ public class Reschedule extends javax.swing.JFrame {
             selectedBooking.setStatus(Booking.BookingStatus.Booked);
             
             // save
-            FileUtil.write("booking.txt", bookingList, Booking::toLine);
-            FileUtil.write("class.txt", classList, ClassSession::toLine);
-            
-            JOptionPane.showMessageDialog(null, "Booking has been successfully rescheduled.");
-            
-            // return to MyBookings.java
-            MyBookings myBookings = new MyBookings();
-            myBookings.setVisible(true);
-            this.dispose();
+            if(FileUtil.write("booking.txt", bookingList, Booking::toLine) &&
+                    FileUtil.write("class.txt", classList, ClassSession::toLine)){
+                JOptionPane.showMessageDialog(null, "Booking has been successfully rescheduled.");
+                
+                // return to MyBookings.java
+                MyBookings myBookings = new MyBookings();
+                myBookings.setVisible(true);
+                this.dispose();
+            } else{
+                JOptionPane.showMessageDialog(null, "Booking may be partially updated. Please contact the Administrator.",
+                        "Warning",
+                        JOptionPane.WARNING_MESSAGE);
+            }
         } catch(Exception e){
             JOptionPane.showMessageDialog(null, "Error processing reschedule: " + e.getMessage());
         } 

@@ -511,12 +511,16 @@ public class MyBookings extends javax.swing.JFrame {
             }
 
             // save update
-            FileUtil.write("booking.txt", bookingList, Booking::toLine);
-            FileUtil.write("class.txt", classList, ClassSession::toLine);
-
-            // refresh table
-            loadBooking();
-            JOptionPane.showMessageDialog(null, "Booking successfully cancelled. No refund will be provided!");
+            if(FileUtil.write("booking.txt", bookingList, Booking::toLine) &&
+                    FileUtil.write("class.txt", classList, ClassSession::toLine)){
+                // refresh table
+                loadBooking();
+                JOptionPane.showMessageDialog(null, "Booking successfully cancelled. No refund will be provided!");
+            } else{
+                JOptionPane.showMessageDialog(null, "Booking may be partially updated. Please contact the Administrator.",
+                        "Warning",
+                        JOptionPane.WARNING_MESSAGE);
+            }
         } catch(Exception e) {
             JOptionPane.showMessageDialog(null, "Error cancelling booking: " + e.getMessage());
         }

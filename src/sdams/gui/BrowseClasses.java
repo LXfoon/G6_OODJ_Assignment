@@ -416,13 +416,17 @@ public class BrowseClasses extends javax.swing.JFrame {
         }
         
         // save booking and class records
-        FileUtil.write("booking.txt", bookingList, Booking::toLine);
-        FileUtil.write("class.txt", classList, ClassSession::toLine);
-        FileUtil.write("payment.txt", paymentList, Payment::toLine);
-        
-        // refresh table
-        loadClass();
-        JOptionPane.showMessageDialog(null, "Class successfully booked");
+        if(FileUtil.write("booking.txt", bookingList, Booking::toLine) &&
+                FileUtil.write("class.txt", classList, ClassSession::toLine) &&
+                FileUtil.write("payment.txt", paymentList, Payment::toLine)){
+            // refresh table
+            loadClass();
+            JOptionPane.showMessageDialog(null, "Class successfully booked");
+        } else{
+            JOptionPane.showMessageDialog(null, "Booking may be partially saved. Please contact the Administrator.",
+                    "Warning",
+                    JOptionPane.WARNING_MESSAGE);
+        }
     }//GEN-LAST:event_btnBookActionPerformed
 
     /**
