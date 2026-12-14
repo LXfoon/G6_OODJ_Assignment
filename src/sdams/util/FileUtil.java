@@ -10,23 +10,30 @@ import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.Scanner;
 import java.util.function.Function;
+import javax.swing.JOptionPane;
 
 /**
  *
  * @author Foon
  */
 public class FileUtil {
-    public static <Ent> void write(String fileName, ArrayList<Ent> dataList, Function<Ent, String>toLine){
-        try{
-            PrintWriter pw = new PrintWriter(fileName);
+    public static <Ent> boolean write(String fileName, ArrayList<Ent> dataList, Function<Ent, String>toLine){
+        try(PrintWriter pw = new PrintWriter(fileName)){
             for(int i=0; i<dataList.size(); i++){
                 Ent et = dataList.get(i);
                 pw.println(toLine.apply(et));
             }
-            
-            pw.close();
+            if(pw.checkError()){
+                throw new IOException("Write Failed.");
+            }
+            return true;
         }catch(IOException e){
             System.out.println("Error in write: "+e.getMessage());
+            JOptionPane.showMessageDialog(null,
+                "Failed to save file:\n" + e.getMessage(),
+                "File Save Error",
+                JOptionPane.ERROR_MESSAGE);
+            return false;
         }
     }
     

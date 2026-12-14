@@ -8,6 +8,7 @@ import java.awt.Window;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JOptionPane;
+import sdams.exception.ValidationException;
 import sdams.model.Admin;
 import sdams.model.AttOfficer;
 import sdams.model.FacOfficer;
@@ -16,6 +17,7 @@ import sdams.model.Manager;
 import sdams.model.Student;
 import sdams.model.User;
 import sdams.util.FileUtil;
+import sdams.util.LoggedInChecker;
 import sdams.util.Validator;
 
 /**
@@ -23,6 +25,15 @@ import sdams.util.Validator;
  * @author xiaow
  */
 public class EditProfile extends javax.swing.JFrame {
+    
+    @Override
+    public void setVisible(boolean b){
+        if(b && !LoggedInChecker.loginChecker(this)){
+            return;
+        }
+        
+        super.setVisible(b);
+    }
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(EditProfile.class.getName());
     
@@ -32,7 +43,7 @@ public class EditProfile extends javax.swing.JFrame {
     private final Window parent;
     
     private User user;
-    
+        
     /**
      * Creates new form NewJFrame
      */
@@ -207,7 +218,7 @@ public class EditProfile extends javax.swing.JFrame {
         
         for (int i = 0; i < lines.size(); i++) {
             String[] parts = lines.get(i).split("\\|", -1);
-            if (parts.length < 6) {
+            if (parts.length < 7) {
                 continue;
             }
 
@@ -231,7 +242,7 @@ public class EditProfile extends javax.swing.JFrame {
             Validator.userValidator(name, email, password, phone);
             Validator.inputFieldChecker(List.of(name, email, password, phone));
             Validator.dupEmailChecker(email, userId, allUsers);
-        } catch (RuntimeException ex) {
+        } catch (ValidationException ex) {
             JOptionPane.showMessageDialog(this,
                     ex.getMessage() == null ? "Invalid input." : ex.getMessage(),
                     "Validation", JOptionPane.ERROR_MESSAGE);
@@ -246,7 +257,13 @@ public class EditProfile extends javax.swing.JFrame {
         String newLine = user.toLine();
         
         lines.set(currentIndex, newLine);
-        FileUtil.write(USER_FILE, lines, s -> s);
+        if (!FileUtil.write(USER_FILE, lines, s -> s)) {
+            user = findUserById();
+            JOptionPane.showMessageDialog(this,
+                    "Failed to save profile. Please try again.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
 
         JOptionPane.showMessageDialog(this, "Profile updated.");
         goBack();
@@ -278,7 +295,7 @@ public class EditProfile extends javax.swing.JFrame {
         ArrayList<String> lines = new ArrayList<>();
         FileUtil.read(USER_FILE, lines, s -> s);
 
-         for (String line : lines) {
+        for (String line : lines) {
             String[] parts = line.split("\\|", -1);
             if (parts.length < 7 || !parts[0].trim().equals(userId)) continue;
 
@@ -304,7 +321,7 @@ public class EditProfile extends javax.swing.JFrame {
     }
     
     private User buildUser(String[] parts) {
-        if (parts.length < 6) return null;
+        if (parts.length < 7) return null;
 
         String id = parts[0].trim();
         String name = parts[1];
@@ -326,6 +343,7 @@ public class EditProfile extends javax.swing.JFrame {
     }
     
     private void loadProfile() {
+        if (user == null) return;
         nameTxt.setText(user.getName());
         emailTxt.setText(user.getEmail());
         pswTxt.setText(user.getPassword());
